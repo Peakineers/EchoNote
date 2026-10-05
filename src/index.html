@@ -3,11 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./css/style.css">
-    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico"
-    <title>EchoNote</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico"
 </head>
 <body>
-      
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <button type="button" class="btn-menu" aria-label="open menu">
+                <img src="assets/menu.png" alt="">
+            </button>
+            <img src="assets/echoNoteLogo.png" alt="logo">
+            EchoNote
+        </div>
+        <form class="search-bar">
+            <input
+            type="search"
+            name="q"
+            placeholder="Search notes"
+            aria-label="Search notes"
+            required>
+            <button type="submit"  aria-label="submit">
+                <img src="assets/search.png" alt="">
+            </button>
+            <button aria-label="microphone">
+                <img src="assets/mic.png" alt="">
+            </button>
+        </form>
+        <div class="sidebar-btns" role="notes-manipulation">
+            <button type="button" aria-label="add folder">
+                <img src="assets/FolderSimplePlus.png" alt="">
+            </button>
+            <button type="button" aria-label="add note">
+                <img src="assets/FilePlus.png" alt="">
+            </button>
+            <button type="button" aria-label="sort notes">
+                <img src="assets/sort.png" alt="">
+            </button>
+            <button type="button" aria-label="trash">
+                <img src="assets/trash.png" alt="">
+            </button>
+        </div>
+        <div class="folder" role="folder">
+            <img src="assets/Folder.png" alt="">
+            University
+            <div class="note" role="note">Reminders</div>
+            <div class="note" role="note">Homework</div>
+            <div class="note" role="note">Homework</div>
+        </div>
+    </aside>
+    <main>
+        Note
+    </main>
 </body>
 </html>
