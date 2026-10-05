@@ -1,0 +1,18 @@
+body{
+    background-color: blue;
+}
+
+.blanco{
+    background-color: antiquewhite;
+    width: 200px;
+    height: 250px;
+    border-radius: 10%;
+    padding: 10px;
+}
+
+.azul1{
+    background-color: rgb(94, 94, 194);
+    width: 200px;
+    height: 100px;
+    border-radius: 15%;
+}
