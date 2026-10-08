@@ -1,3 +1,89 @@
+:root{
+    --background-color: rgb(196,205,223);
+    --main-color: rgb(255,255,225);
+    --sidebar-main-color: rgb(124, 142, 178);
+    --sidebar-secondary-color: rgb(65, 90, 138);
+    --sidebar-toolbar: rgb(217, 217, 217);
+}
+
 body{
-    background-color: rgb(219, 219, 219);
+    background-color: var(--background-color);
+    font-family: sans-serif;
+    color:white;
+    display: grid;
+    grid-template-columns: 17% 1fr;
+    padding: .5rem;
+    gap: 1rem;
+}
+
+
+main{
+    background-color: var(--main-color);
+    width: 100%;
+    min-height: 96dvh;
+    border-radius: 20px;
+    color:black;
+}
+
+button{
+    background: transparent;
+    border: none;
+}
+.sidebar{
+    background-color: var(--sidebar-main-color);
+    width: 100%;
+    min-height: 96dvh;
+    border-radius: 20px;
+    display: grid;
+}
+.sidebar-logo{
+    background-color: var(--sidebar-secondary-color);
+    height: 68px;
+    border-top-right-radius: 20px;
+    border-top-left-radius: 20px; 
+    font-size: 1.7rem;
+    font-weight: 530;
+}
+
+.sidebar-btns{
+    background-color: var(--sidebar-toolbar);
+    width: 80%;
+    height: 55%;
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    padding:.5rem;
+    button{
+        background-color: var(--sidebar-secondary-color);
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 8px;
+        border: none;
+        padding-right: 0;
+    }
+
+    button:hover{
+        background-color: var(--sidebar-main-color);
+    }
+}
+
+.search-bar input{
+    background-color: var(--background-color);
+    width: 241px;
+    height: 40px;
+    border-radius: 8px;
+    border: none;
+    color: white;
+}
+
+.note{
+    background-color: var(--sidebar-secondary-color);
+    height: 40px;
+    width: 240px;
+    border-radius: 8px;
+}
+
+.folder-title{
+    border-bottom: 2px solid #CAC4D0;
+    width: 240px;
 }
