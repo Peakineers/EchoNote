@@ -3,11 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./css/style.css">
-    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico"
-    <title>EchoNote</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="script.js" defer></script>
+    <title>EchoNotes</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
 <body>
-      
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <button type="button" class="btn-menu" aria-label="open menu">
+                <img src="assets/menu.png" alt="">
+            </button>
+            <img src="assets/echoNoteLogo.png" alt="logo">
+            <p>EchoNotes</p>
+        </div>
+        <form class="search-bar">
+            <button type="submit"  aria-label="submit" class="search">
+                <img src="assets/search.png" alt="">
+            </button>
+            <input
+            type="search"
+            name="q"
+            placeholder="Search notes"
+            aria-label="Search notes"
+            required>
+            <button aria-label="microphone" class="mic">
+                <img src="assets/mic.png" alt="">
+            </button>
+        </form>
+        <div class="sidebar-btns" role="notes-manipulation">
+            <button type="button" aria-label="add folder" class="add-folder-btn">
+                <img src="assets/FolderSimplePlus.png" alt="">
+            </button>
+            <button type="button" aria-label="add note" class="add-note-btn">
+                <img src="assets/FilePlus.png" alt="">
+            </button>
+            <button type="button" aria-label="sort notes" class="sort-btn">
+                <img src="assets/sort.png" alt="">
+            </button>
+            <button type="button" aria-label="trash" class="trash-btn">
+                <img src="assets/trash.png" alt="">
+            </button>
+        </div>
+        <div class="folder" role="folder">
+            <div class="folder-title" role="folder-title">
+                <img src="assets/Folder.png" alt="">
+                University
+            </div>
+            <div class="note" role="note">Reminders</div>
+            <div class="note" role="note">Homework</div>
+            <div class="note" role="note">Homework</div>
+        </div>
+        <button class="settings" type="button" aria-label="settings">
+            <img src="assets/settings.png" alt="">
+        </button>
+    </aside>
+    <main>
+        Note
+        fadkfjobfw
+    </main>
 </body>
 </html>
