@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico"
+    <script src="script.js" defer></script>
+    <title>EchoNotes</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
 <body>
     <aside class="sidebar">
@@ -13,33 +15,33 @@
                 <img src="assets/menu.png" alt="">
             </button>
             <img src="assets/echoNoteLogo.png" alt="logo">
-            EchoNotes
+            <p>EchoNotes</p>
         </div>
         <form class="search-bar">
+            <button type="submit"  aria-label="submit" class="search">
+                <img src="assets/search.png" alt="">
+            </button>
             <input
             type="search"
             name="q"
             placeholder="Search notes"
             aria-label="Search notes"
             required>
-            <button type="submit"  aria-label="submit">
-                <img src="assets/search.png" alt="">
-            </button>
-            <button aria-label="microphone">
+            <button aria-label="microphone" class="mic">
                 <img src="assets/mic.png" alt="">
             </button>
         </form>
         <div class="sidebar-btns" role="notes-manipulation">
-            <button type="button" aria-label="add folder">
+            <button type="button" aria-label="add folder" class="add-folder-btn">
                 <img src="assets/FolderSimplePlus.png" alt="">
             </button>
-            <button type="button" aria-label="add note">
+            <button type="button" aria-label="add note" class="add-note-btn">
                 <img src="assets/FilePlus.png" alt="">
             </button>
-            <button type="button" aria-label="sort notes">
+            <button type="button" aria-label="sort notes" class="sort-btn">
                 <img src="assets/sort.png" alt="">
             </button>
-            <button type="button" aria-label="trash">
+            <button type="button" aria-label="trash" class="trash-btn">
                 <img src="assets/trash.png" alt="">
             </button>
         </div>
