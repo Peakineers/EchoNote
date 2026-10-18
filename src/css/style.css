@@ -1,24 +1,15 @@
 :root {
     --background-color: rgb(16, 21, 31);
-    --main-color: rgb(42, 42, 42);
-    --sidebar-main-color: rgb(22, 34, 56);
-    --sidebar-secondary-color: rgb(65, 90, 138);
-    --sidebar-toolbar: rgb(196, 205, 223);
-    --sidebar-searchbar: rgb(132, 154, 196);
+    --main-color:rgb(30, 30, 30); 
+    --sidebar-main-color: rgb(27, 39, 65);
+    --sidebar-secondary-color:rgb(38, 55, 83);
+    --sidebar-searchbar-color:rgb(72, 85, 111);
+    --sidebar-folder-color: rgb(17, 28, 50);
     --text-main-color: white;
     --text-sidebar-color: white;
 }
 
-[data-theme="light"] {
-    --background-color: rgb(196, 205, 223);
-    --main-color: rgb(245, 245, 237);
-    --sidebar-main-color: rgb(124, 142, 178);
-    --sidebar-secondary-color: rgb(65, 90, 138);
-    --sidebar-toolbar: rgb(217, 217, 217);
-    --sidebar-searchbar: rgb(196, 205, 223);
-    --text-main-color: black;
-    --text-sidebar-color: white;
-}
+
 
 body {
     background-color: var(--background-color);
@@ -26,8 +17,8 @@ body {
     color: var(--text-sidebar-color);
     display: grid;
     grid-template-columns: 230px 1fr;
-    padding: .75rem;
-    gap: .75rem;
+    padding: .5rem;
+    gap: .5rem;
     margin: 0;
     box-sizing: border-box;
 }
@@ -35,7 +26,7 @@ body {
 main {
     background-color: var(--main-color);
     width: 100%;
-    min-height: 94vh;
+    min-height: 98vh;
     border-radius: 20px;
     color: var(--text-main-color);
     padding: 2.5rem;
@@ -63,16 +54,15 @@ button {
     border-radius: 20px;
     display: flex;
     flex-direction: column;
-    padding: 1rem;
+    padding: .75rem;
     padding-top: 0;
-    gap: 1rem;
+    gap: .5rem;
     box-sizing: border-box;
-    position: relative;
 }
 
 .sidebar-logo {
-    background-color: var(--sidebar-secondary-color);
-    width: 116%;
+    background-color: var(--sidebar-main-color);
+    width: 111%;
     height: 60px;
     border-top-right-radius: 20px;
     border-top-left-radius: 20px;
@@ -81,9 +71,8 @@ button {
     display: flex;
     padding: 0 0.5rem;
     box-sizing: border-box;
-    margin-left: -16px;
+    margin-left: -12px;
     align-items: center;
-    position: center;
 }
 
 .sidebar-logo > img{
@@ -96,10 +85,12 @@ button {
     display: flex;
     justify-content: center;
     display: flex;
+    border: solid 1.5px #C4CDDF;
+    border-radius: 8px;
 }
 
 .search-bar input {
-    background-color: var(--sidebar-searchbar);
+    background-color: var(--sidebar-searchbar-color);
     width: 90%;
     height: 36px;
     border: none;
@@ -114,26 +105,30 @@ button {
 }
 
 .search-bar .search{
-    background-color: var(--sidebar-searchbar);
+    background-color: var(--sidebar-searchbar-color);
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
 }
 
 .search-bar .mic{
-    background-color: var(--sidebar-searchbar);
+    background-color: var(--sidebar-searchbar-color);
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
 }
 
 .sidebar-btns {
-    background-color: var(--sidebar-toolbar);
+    background-color: var(--sidebar-secondary-color);
     width: 100%;
     border-radius: 10px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     padding: 0.4rem;
     box-sizing: border-box;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+    height: 41px;
 }
+
 
 .sidebar-btns button {
     background-color: var(--sidebar-secondary-color);
@@ -173,22 +168,29 @@ button {
 .folder{
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: .40rem;
 }
 .folder-title {
-    border-bottom: 2px solid #CAC4D0;
     width: 100%;
     padding-bottom: 4px;
-    font-size: 0.9rem;
+    display: flex;
+    flex-direction: row;
+    justify-items: center;
+    height: 30px;
+    font-size: 1.1rem;
     font-weight: bold;
     margin-top: 0.5rem;
+    background-color: var(--sidebar-folder-color);
+    border-radius: 8px;
+    cursor:pointer;
 }
 
 
 .note {
     background-color: var(--sidebar-secondary-color);
-    height: 35px;
-    width: 100%;
+    height: 25px;
+    width: 90%;
     border-radius: 8px;
     display: flex;
     align-items: center;
