@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/style.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
@@ -32,16 +32,16 @@
             </button>
         </form>
         <div class="sidebar-btns" role="notes-manipulation">
-            <button type="button" aria-label="add folder" class="add-folder-btn">
+            <button type="button" aria-label="add folder" class="add-folder-btn" id="add-folder-btn">
                 <img src="assets/FolderSimplePlus.png" alt="">
             </button>
-            <button type="button" aria-label="add note" class="add-note-btn">
+            <button type="button" aria-label="add note" class="add-note-btn" id="add-note-btn">
                 <img src="assets/FilePlus.png" alt="">
             </button>
-            <button type="button" aria-label="sort notes" class="sort-btn">
+            <button type="button" aria-label="sort notes" class="sort-btn" id="sort-btn">
                 <img src="assets/sort.png" alt="">
             </button>
-            <button type="button" aria-label="trash" class="trash-btn">
+            <button type="button" aria-label="trash" class="trash-btn" id="trash-btn">
                 <img src="assets/trash.png" alt="">
             </button>
         </div>
@@ -55,7 +55,7 @@
             <div class="note" role="note">Homework</div>
             <div class="note" role="note">Homework</div>
         </div>
-        <button class="settings" type="button" aria-label="settings">
+        <button class="settings" type="button" aria-label="settings" id="settings-btn">
             <img src="assets/settings.png" alt="">
         </button>
     </aside>
@@ -63,50 +63,51 @@
         <h1>New Note</h1>
         <div class="main-toolbar">
             <div class="toolitems">
-                <button type="button" aria-label="bold" class="bold-btn">
+                <button type="button" aria-label="bold" class="bold-btn" id="bold-btn">
                     <img src="assets/main-toolbar/Bold.png" alt="">
                 </button>
-                <button type="button" aria-label="italic" class="italic-btn">
+                <button type="button" aria-label="italic" class="italic-btn" id="italic-btn">
                     <img src="assets/main-toolbar/Italic.png" alt="">
                 </button>
-                <button type="button" aria-label="underline" class="underline-btn">
+                <button type="button" aria-label="underline" class="underline-btn" id="underline-btn">
                     <img src="assets/main-toolbar/Underline.png" alt="">
                 </button>
             </div>
             <div class="toolitems">
-                <button type="button" aria-label="font" class="font-type-btn">
+                <button type="button" aria-label="font" class="font-type-btn" id="font-type-btn">
                     Mate
                     <img src="assets/CaretDown.png" alt="">
                 </button>
             </div>
             <div class="toolitems">
-                <button type="button" aria-label="color">
+                <button type="button" aria-label="color" id="textColor-btn">
                     <img src="assets/main-toolbar/color.png" alt="">
                 </button>
-                <button type="button" aria-label="bck-color">
+                <button type="button" aria-label="bck-color" id="bck-color-btn">
                     <img src="assets/main-toolbar/bckcolor.png" alt="">
                 </button>
             </div>
             <div class="toolitems">
-                <button type="button" aria-label="bullet-points">
+                <button type="button" aria-label="bullet-points" id="bulletPoint-btn">
                     <img src="assets/main-toolbar/bullet.png" alt="">
                 </button>
-                <button type="button" aria-label="numbers">
+                <button type="button" aria-label="numbers" id="numPoints-btn">
                     <img src="assets/main-toolbar/num.png" alt="">
                 </button>
             </div>
             <div class="toolitems">
-                <button type="button" aria-label="music">
+                <button type="button" aria-label="music" id="music-btn">
                     <img src="assets/main-toolbar/music.png" alt="">
                 </button>
-                <button type="button" aria-label="picture">
+                <button type="button" aria-label="picture" id="picture-btn">
                     <img src="assets/main-toolbar/picture.png" alt="">
                 </button>
-                <button type="button" aria-label="microphone">
+                <button type="button" aria-label="microphone" id="mic2-btn">
                     <img src="assets/main-toolbar/mic2.png" alt="">
                 </button>
             </div>
         </div>
+        <textarea id="main-text" name="main-text" placeholder="Start your note..."></textarea>
     </main>
 </body>
 </html>

@@ -16,17 +16,18 @@ body {
     font-family: sans-serif;
     color: var(--text-sidebar-color);
     display: grid;
-    grid-template-columns: 230px 1fr;
+    grid-template-columns: 16vw 1fr;
     padding: .5rem;
     gap: .5rem;
     margin: 0;
     box-sizing: border-box;
 }
 
+/*****************Main*********************/
 main {
     background-color: var(--main-color);
     width: 100%;
-    min-height: 98vh;
+    min-height: 97.5vh;
     border-radius: 20px;
     color: var(--text-main-color);
     padding: 2rem;
@@ -61,11 +62,12 @@ main > h1 {
     background-color: var(--main-toolbar-color) ;
     height: 45px;
     max-width: auto;
-    margin-right: -33px;
-    margin-left: -33px;
+    margin-right: -32px;
+    margin-left: -32px;
     display: flex;
     align-items: center;
     padding-left: 33px;
+    margin-bottom: 1.5%;
 }
 
 
@@ -85,7 +87,7 @@ main > h1 {
     width: 18px;
 }
 
-.main-toolbar button.font-type-btn{
+.main-toolbar .font-type-btn{
     width: 80px;
     display: flex;
     color: var(--text-main-color);
@@ -93,6 +95,11 @@ main > h1 {
         margin-left: auto;
         filter: none;
     }
+}
+
+#mic2-btn img{
+    width: 15px;
+    height: 18px;
 }
 
 .toolitems {
@@ -108,7 +115,25 @@ main > h1 {
     border:none;
 }
 
+textarea{
+    background-color: var(--main-color);
+    color: var(--text-main-color);
+    min-height: 68vh;
+    border:none;
+    resize: none;
+    font-family: sans-serif;
+}
 
+textarea:focus{
+    outline: none;
+}
+
+textarea::placeholder{
+    color: var(--text-main-color);
+    opacity: 0.5;
+}
+
+/*****************Sidebar*********************/
 .sidebar {
     background-color: var(--sidebar-main-color);
     width: 100%;
@@ -124,7 +149,7 @@ main > h1 {
 
 .sidebar-logo {
     background-color: var(--sidebar-main-color);
-    width: 111%;
+    width: 16vw;
     height: 60px;
     border-top-right-radius: 20px;
     border-top-left-radius: 20px;
