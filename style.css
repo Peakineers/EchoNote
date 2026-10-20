@@ -3,6 +3,8 @@
     --main-color:rgb(30, 30, 30); 
     --main-toolbar-color: rgb(3, 2, 2, 0.22);
     --main-toolbar-scnd-color: rgb(34, 34, 34);
+    --main-toolbar-btn-color: invert();
+    --main-toolbar-font: none;
     --sidebar-main-color: rgb(27, 39, 65);
     --sidebar-secondary-color:rgb(38, 55, 83);
     --sidebar-searchbar-color:rgb(72, 85, 111);
@@ -11,6 +13,22 @@
     --text-sidebar-color: white;
 }
 
+@media (prefers-color-scheme: light){
+    :root{
+    --background-color: rgb(196, 205, 223);
+    --main-color: rgb(255, 255, 255); 
+    --main-toolbar-color: rgb(236, 236, 237);
+    --main-toolbar-scnd-color: rgb(217, 217, 217);
+    --main-toolbar-btn-color: none;
+    --main-toolbar-font: invert();
+    --sidebar-main-color: rgb(27, 39, 65);
+    --sidebar-secondary-color:rgb(38, 55, 83);
+    --sidebar-searchbar-color:rgb(72, 85, 111);
+    --sidebar-folder-color: rgb(17, 28, 50);
+    --text-main-color: black;
+    --text-sidebar-color: white;
+    }
+}
 body {
     background-color: var(--background-color);
     font-family: sans-serif;
@@ -82,7 +100,7 @@ main > h1 {
 
 .main-toolbar button img{
     box-sizing: content-box;
-    filter: invert();
+    filter: var(--main-toolbar-btn-color);
     height: 18px;
     width: 18px;
 }
@@ -93,7 +111,7 @@ main > h1 {
     color: var(--text-main-color);
     img{
         margin-left: auto;
-        filter: none;
+        filter: var(--main-toolbar-font);
     }
 }
 
