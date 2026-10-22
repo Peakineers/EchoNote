@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Mate:ital@0;1&display=swap');
+
 :root {
     --background-color: rgb(16, 21, 31);
     --main-color:rgb(30, 30, 30); 
@@ -105,14 +107,63 @@ main > h1 {
     width: 18px;
 }
 
-.main-toolbar .font-type-btn{
-    width: 80px;
+.font-dropdown-container {
+    position: relative;
+}
+
+.main-toolbar .font-type-btn {
+    width: 100px;
     display: flex;
+    align-items: center;
     color: var(--text-main-color);
-    img{
+    
+    img {
         margin-left: auto;
         filter: var(--main-toolbar-font);
+        transition: transform 0.3s ease;
     }
+}
+
+.font-dropdown-container.open .font-type-btn img {
+    transform: rotate(180deg);
+}
+
+.font-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 10px;
+    padding: 6px;
+    width: 220px; /* Gives the dropdown menu a consistent width */
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.font-dropdown-container.open .font-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.font-option {
+    color: var(--text-main-color);
+    width: 100% !important;       
+    align-items: center;          
+    cursor: pointer;
+    border-radius: 6px; 
+    transition: background-color 0.2s ease, transform 0.1s ease;      
+}
+
+.font-option:hover {
+    background-color: var(--main-color);
+}
+
+.font-option.selected {
+    background-color: var(--main-toolbar-color);
+    font-weight: bold;
 }
 
 #mic2-btn img{
@@ -210,6 +261,9 @@ main > h1 {
     box-sizing: border-box;
 }
 
+.search-bar input::placeholder {
+    color: var(--text-main-color); 
+}
 
 .search-bar input:focus{
     outline: none;
@@ -307,6 +361,30 @@ main > h1 {
     width: 20px;
 }
 
+.folder-title img:first-child {
+    transition: transform 0.3s ease;
+}
+
+.folder.collapsed .note {
+    display: none;
+}
+
+.folder.collapsed .folder-title img:first-child {
+    transform: rotate(-90deg);
+}
+
+@keyframes folderAnim {
+    0% { transform: translateY(0) translateX(0) rotate(0deg) scale(1, 1); }
+    25% { transform: translateY(-6px) translateX(-7px) rotate(-12deg) scale(0.95, 1.05); }
+    40% { transform: translateY(0) translateX(-5px) rotate(-6deg) scale(1.05, 0.95); }
+    70% { transform: translateY(-6px) translateX(7px) rotate(12deg) scale(0.95, 1.05); }
+    85% { transform: translateY(0) translateX(5px) rotate(6deg) scale(1.05, 0.95); }
+    100% { transform: translateY(0) translateX(0) rotate(0deg) scale(1, 1); }
+}
+.folder-img.folder-bounce {
+    animation: folderAnim 0.6s ease-in-out;
+}
+
 .note {
     background-color: var(--sidebar-secondary-color);
     height: 25px;
@@ -347,3 +425,10 @@ main > h1 {
     margin-right: 190px;
 }
 
+.settings img {
+    transition: transform 0.5s ease;
+}
+
+.settings.rotate img {
+    transform: rotate(360deg);
+}
