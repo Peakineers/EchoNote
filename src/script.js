@@ -6,17 +6,27 @@ const main_text = document.getElementById('main-text');
 const bold_btn = document.getElementById('bold-btn');
 
 bold_btn.addEventListener('click', () => {
-    const start = main_text.selectionStart;
-    const end = main_text.selectionEnd;
+  const selection = window.getSelection();
+    
+    if (!selection.rangeCount || !main_text.contains(selection.anchorNode)) return;
 
-    const text = main_text.value;
+    const range = selection.getRangeAt(0);
+    
+    if (range.collapsed) return;
 
-    const before = text.substring(0, start);
-    const selected = text.substring(start, end);
-    const after = text.substring(end);
+    const b = document.createElement('b');
+    
+    try {
+        b.appendChild(range.extractContents());
+        range.insertNode(b);
 
-    main_text.value = `${before}<b>${selected}</b>${after}`;
+        selection.removeAllRanges();
+        const newRange = document.createRange();
+        newRange.selectNodeContents(b);
+        selection.addRange(newRange);
+    } catch (e) {
+        console.error("No se pudo aplicar la negrita:", e);
+    }
 
-    main_text.focus();
-    main_text.setSelectionRange(start, end + 7);
+    main_text.focus(); 
 });
