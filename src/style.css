@@ -176,7 +176,15 @@ main > h1 {
     box-sizing: border-box;
     margin-left: -12px;
     align-items: center;
+    overflow: hidden;
 }
+
+.sidebar-logo p {
+    overflow: hidden;
+    text-overflow: clip; /* Instantly cuts off text when it hits the edge */
+    margin: 0 0 0 5px;
+}
+
 
 .sidebar-logo > img{
     width: 40px;
@@ -282,6 +290,7 @@ main > h1 {
     font-weight: bold;
     margin-top: 0.5rem;
     background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
     border-radius: 8px;
     box-sizing: border-box;
     cursor:pointer;
@@ -315,8 +324,26 @@ main > h1 {
 .note:hover {
     filter: brightness(1.3);
 }
+.plus {
+    margin: auto;
+    margin-top: 8px;
+    background-color:var(--sidebar-secondary-color);
+    border-radius: 20px;
+    height: 30px;
+    width: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, filter 0.5s ease;
+}
 
+.plus img {
+    margin-top: 3px;
+    height: 14px;
+    width: 14px;
+}
 .settings {
+    display: flex;
+    flex-direction: column;
     margin-top: auto;
     margin-right: 190px;
 }
+

@@ -20,3 +20,10 @@ bold_btn.addEventListener('click', () => {
     main_text.focus();
     main_text.setSelectionRange(start, end + 7);
 });
+
+const folder_btn = document.getElementById('folder-btn');
+
+folder_btn.addEventListener('click', () => {
+    const folder = folder_btn.closest('.folder');
+    folder.classList.toggle('collapsed');
+});
