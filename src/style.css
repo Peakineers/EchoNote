@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Mate:ital@0;1&display=swap');
+
 :root {
     --background-color: rgb(16, 21, 31);
     --main-color:rgb(30, 30, 30); 
@@ -105,14 +107,63 @@ main > h1 {
     width: 18px;
 }
 
-.main-toolbar .font-type-btn{
-    width: 80px;
+.font-dropdown-container {
+    position: relative;
+}
+
+.main-toolbar .font-type-btn {
+    width: 100px;
     display: flex;
+    align-items: center;
     color: var(--text-main-color);
-    img{
+    
+    img {
         margin-left: auto;
         filter: var(--main-toolbar-font);
+        transition: transform 0.3s ease;
     }
+}
+
+.font-dropdown-container.open .font-type-btn img {
+    transform: rotate(180deg);
+}
+
+.font-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 10px;
+    padding: 6px;
+    width: 220px; /* Gives the dropdown menu a consistent width */
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.font-dropdown-container.open .font-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.font-option {
+    color: var(--text-main-color);
+    width: 100% !important;       
+    align-items: center;          
+    cursor: pointer;
+    border-radius: 6px; 
+    transition: background-color 0.2s ease, transform 0.1s ease;      
+}
+
+.font-option:hover {
+    background-color: var(--main-color);
+}
+
+.font-option.selected {
+    background-color: var(--main-toolbar-color);
+    font-weight: bold;
 }
 
 #mic2-btn img{
@@ -176,7 +227,15 @@ main > h1 {
     box-sizing: border-box;
     margin-left: -12px;
     align-items: center;
+    overflow: hidden;
 }
+
+.sidebar-logo p {
+    overflow: hidden;
+    text-overflow: clip; 
+    margin: 0 0 0 5px;
+}
+
 
 .sidebar-logo > img{
     width: 40px;
@@ -202,9 +261,8 @@ main > h1 {
     box-sizing: border-box;
 }
 
-
-.search-bar input:focus{
-    outline: none;
+.search-bar input::placeholder {
+    color: var(--text-main-color); 
 }
 
 .search-bar .search{
@@ -212,6 +270,7 @@ main > h1 {
     border-radius: 0;
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
+    overflow: hidden;
 }
 
 .search-bar .mic{
@@ -219,6 +278,15 @@ main > h1 {
     border-radius: 0;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
+    overflow: hidden;
+}
+
+.mic img{
+    margin-right: 14px;
+}
+
+.search-bar input:focus{
+    outline: none;
 }
 
 .sidebar-btns {
@@ -232,6 +300,7 @@ main > h1 {
     box-sizing: border-box;
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
     height: 41px;
+    overflow: hidden;
 }
 
 
@@ -282,6 +351,7 @@ main > h1 {
     font-weight: bold;
     margin-top: 0.5rem;
     background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
     border-radius: 8px;
     box-sizing: border-box;
     cursor:pointer;
@@ -296,6 +366,30 @@ main > h1 {
     margin-left: auto;
     height: 20px;
     width: 20px;
+}
+
+.folder-title img:first-child {
+    transition: transform 0.3s ease;
+}
+
+.folder.collapsed .note {
+    display: none;
+}
+
+.folder.collapsed .folder-title img:first-child {
+    transform: rotate(-90deg);
+}
+
+@keyframes folderAnim {
+    0% { transform: translateY(0) translateX(0) rotate(0deg) scale(1, 1); }
+    25% { transform: translateY(-6px) translateX(-7px) rotate(-12deg) scale(0.95, 1.05); }
+    40% { transform: translateY(0) translateX(-5px) rotate(-6deg) scale(1.05, 0.95); }
+    70% { transform: translateY(-6px) translateX(7px) rotate(12deg) scale(0.95, 1.05); }
+    85% { transform: translateY(0) translateX(5px) rotate(6deg) scale(1.05, 0.95); }
+    100% { transform: translateY(0) translateX(0) rotate(0deg) scale(1, 1); }
+}
+.folder-img.folder-bounce {
+    animation: folderAnim 0.6s ease-in-out;
 }
 
 .note {
@@ -315,8 +409,33 @@ main > h1 {
 .note:hover {
     filter: brightness(1.3);
 }
+.plus {
+    margin: auto;
+    margin-top: 8px;
+    background-color:var(--sidebar-secondary-color);
+    border-radius: 20px;
+    height: 30px;
+    width: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, filter 0.5s ease;
+}
 
+.plus img {
+    margin-top: 3px;
+    height: 14px;
+    width: 14px;
+}
 .settings {
+    display: flex;
+    flex-direction: column;
     margin-top: auto;
     margin-right: 190px;
+}
+
+.settings img {
+    transition: transform 0.5s ease;
+}
+
+.settings.rotate img {
+    transform: rotate(360deg);
 }
