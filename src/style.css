@@ -232,7 +232,7 @@ main > h1 {
 
 .sidebar-logo p {
     overflow: hidden;
-    text-overflow: clip; /* Instantly cuts off text when it hits the edge */
+    text-overflow: clip; 
     margin: 0 0 0 5px;
 }
 
@@ -265,15 +265,12 @@ main > h1 {
     color: var(--text-main-color); 
 }
 
-.search-bar input:focus{
-    outline: none;
-}
-
 .search-bar .search{
     background-color: var(--sidebar-searchbar-color);
     border-radius: 0;
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
+    overflow: hidden;
 }
 
 .search-bar .mic{
@@ -281,6 +278,15 @@ main > h1 {
     border-radius: 0;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
+    overflow: hidden;
+}
+
+.mic img{
+    margin-right: 14px;
+}
+
+.search-bar input:focus{
+    outline: none;
 }
 
 .sidebar-btns {
@@ -294,6 +300,7 @@ main > h1 {
     box-sizing: border-box;
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
     height: 41px;
+    overflow: hidden;
 }
 
 
