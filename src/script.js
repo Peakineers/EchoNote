@@ -6,27 +6,66 @@ const main_text = document.getElementById('main-text');
 const bold_btn = document.getElementById('bold-btn');
 
 bold_btn.addEventListener('click', () => {
-  const selection = window.getSelection();
-    
-    if (!selection.rangeCount || !main_text.contains(selection.anchorNode)) return;
+    const start = main_text.selectionStart;
+    const end = main_text.selectionEnd;
 
-    const range = selection.getRangeAt(0);
-    
-    if (range.collapsed) return;
+    const text = main_text.value;
 
-    const b = document.createElement('b');
-    
-    try {
-        b.appendChild(range.extractContents());
-        range.insertNode(b);
+    const before = text.substring(0, start);
+    const selected = text.substring(start, end);
+    const after = text.substring(end);
 
-        selection.removeAllRanges();
-        const newRange = document.createRange();
-        newRange.selectNodeContents(b);
-        selection.addRange(newRange);
-    } catch (e) {
-        console.error("No se pudo aplicar la negrita:", e);
+    main_text.value = `${before}<b>${selected}</b>${after}`;
+
+    main_text.focus();
+    main_text.setSelectionRange(start, end + 7);
+});
+
+const folder_btn = document.getElementById('folder-btn');
+
+folder_btn.addEventListener('click', () => {
+    const folder = folder_btn.closest('.folder');
+    folder.classList.toggle('collapsed');
+
+    const folderImg = folder_btn.querySelector('.folder-img');
+    folderImg.classList.remove('folder-bounce');
+    void folderImg.offsetWidth; // Forces browser reflow to restart animation
+    folderImg.classList.add('folder-bounce');
+});
+
+const settings_btn = document.getElementById('settings-btn');
+
+settings_btn.addEventListener('click', () => {
+    settings_btn.classList.toggle('rotate');
+});
+
+const fontContainer = document.querySelector('.font-dropdown-container');
+const fontTypeBtn = document.getElementById('font-type-btn');
+const fontLabel = fontTypeBtn.querySelector('span');
+const fontOptions = document.querySelectorAll('.font-option');
+
+fontTypeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fontContainer.classList.toggle('open');
+});
+
+fontOptions.forEach(option => {
+    option.addEventListener('click', () => {
+        fontOptions.forEach(opt => opt.classList.remove('selected'));
+        option.classList.add('selected');
+
+        const selectedFont = option.style.fontFamily;
+        fontLabel.textContent = option.textContent.trim();
+        
+        fontLabel.style.fontFamily = selectedFont;
+        main_text.style.fontFamily = selectedFont;
+
+        fontContainer.classList.remove('open');
+    });
+});
+
+document.addEventListener('click', (e) => {
+    if (!fontContainer.contains(e.target)) {
+        fontContainer.classList.remove('open');
     }
-
-    main_text.focus(); 
 });

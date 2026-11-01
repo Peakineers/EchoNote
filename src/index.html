@@ -8,6 +8,7 @@
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
+
 <body>
     <aside class="sidebar">
         <div class="sidebar-logo">
@@ -46,18 +47,22 @@
             </button>
         </div>
         <div class="folder" role="folder">
-            <div class="folder-title" role="folder-title">
+            <button type="button" class="folder-title" role="folder-title" id="folder-btn">
                 <img src="assets/CaretDown.png" alt="">
                 University
                 <img class="folder-img" src="assets/Folder.png" alt="">
-            </div>
+            </button>
             <div class="note" role="note">Reminders</div>
             <div class="note" role="note">Homework</div>
             <div class="note" role="note">Homework</div>
-        </div>
+        </div>        
+        <button class="plus" type ='button' aria-label="plus" id ='plus-btn'>
+            <img src="assets/plus.png" alt="">
+        </button>
         <button class="settings" type="button" aria-label="settings" id="settings-btn">
             <img src="assets/settings.png" alt="">
         </button>
+
     </aside>
     <main>
         <h1>New Note</h1>
@@ -73,11 +78,25 @@
                     <img src="assets/main-toolbar/Underline.png" alt="">
                 </button>
             </div>
-            <div class="toolitems">
+            <div class="toolitems font-dropdown-container">
                 <button type="button" aria-label="font" class="font-type-btn" id="font-type-btn">
-                    Mate
+                    <span>Mate</span>
                     <img src="assets/CaretDown.png" alt="">
                 </button>
+                <div class="font-menu" id="font-menu">
+                    <button type="button" class="font-option" style="font-family: 'Arial', sans-serif;">Arial</button>
+                    <button type="button" class="font-option" style="font-family: 'Mate', serif;">Mate</button>
+                    <button type="button" class="font-option" style="font-family: 'Times New Roman', serif;">Times New Roman</button>
+                    <button type="button" class="font-option" style="font-family: 'Courier New', monospace;">Courier New</button>
+                    <button type="button" class="font-option" style="font-family: 'Georgia', serif;">Georgia</button>
+                    <button type="button" class="font-option" style="font-family: 'Verdana', sans-serif;">Verdana</button>
+                    <button type="button" class="font-option" style="font-family: 'Trebuchet MS', sans-serif;">Trebuchet MS</button>
+                    <button type="button" class="font-option" style="font-family: 'Snap ITC', sans-serif;">Snap ITC</button>
+                    <button type="button" class="font-option" style="font-family: 'Comic Sans MS', sans-serif;">Comic sans</button>
+                    <button type="button" class="font-option" style="font-family: 'Papyrus', sans-serif;">Papyrus</button>
+                    <button type="button" class="font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
+                    
+                </div>
             </div>
             <div class="toolitems">
                 <button type="button" aria-label="color" id="textColor-btn">
