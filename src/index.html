@@ -10,7 +10,10 @@
 </head>
 
 <body>
+    <!--------------------------------------------------Sidebar-------------------------------------------------->
     <aside class="sidebar">
+    
+        <!--------------------------------------------------EchoNotes logo-------------------------------------------------->
         <div class="sidebar-logo">
             <button type="button" class="btn-menu" aria-label="open menu">
                 <img src="assets/menu.png" alt="">
@@ -18,6 +21,8 @@
             <img src="assets/echoNoteLogo.png" alt="logo">
             <p>Echo<span style="color: #738DAE;">Notes</span></p>
         </div>
+        
+        <!--------------------------------------------------Search bar-------------------------------------------------->
         <form class="search-bar">
             <button type="submit"  aria-label="submit" class="search">
                 <img src="assets/search.png" alt="">
@@ -32,6 +37,8 @@
                 <img src="assets/mic.png" alt="">
             </button>
         </form>
+        
+        <!--------------------------------------------------Sidebar buttons-------------------------------------------------->
         <div class="sidebar-btns" role="notes-manipulation">
             <button type="button" aria-label="add folder" class="add-folder-btn" id="add-folder-btn">
                 <img src="assets/FolderSimplePlus.png" alt="">
@@ -46,6 +53,8 @@
                 <img src="assets/trash.png" alt="">
             </button>
         </div>
+        
+        <!--------------------------------------------------Folder/Notes-------------------------------------------------->
         <div class="folder" role="folder">
             <button type="button" class="folder-title" role="folder-title" id="folder-btn">
                 <img src="assets/CaretDown.png" alt="">
@@ -56,17 +65,24 @@
             <div class="note" role="note">Homework</div>
             <div class="note" role="note">Homework</div>
         </div>        
+        
         <button class="plus" type ='button' aria-label="plus" id ='plus-btn'>
             <img src="assets/plus.png" alt="">
         </button>
+        
         <button class="settings" type="button" aria-label="settings" id="settings-btn">
             <img src="assets/settings.png" alt="">
         </button>
 
     </aside>
+    
+    <!--------------------------------------------------Main-------------------------------------------------->
     <main>
         <h1>New Note</h1>
+        
+        <!--------------------------------------------------Main toolbar-------------------------------------------------->
         <div class="main-toolbar">
+
             <div class="toolitems">
                 <button type="button" aria-label="bold" class="bold-btn" id="bold-btn">
                     <img src="assets/main-toolbar/Bold.png" alt="">
@@ -78,11 +94,13 @@
                     <img src="assets/main-toolbar/Underline.png" alt="">
                 </button>
             </div>
+        
             <div class="toolitems font-dropdown-container">
                 <button type="button" aria-label="font" class="font-type-btn" id="font-type-btn">
                     <span>Mate</span>
                     <img src="assets/CaretDown.png" alt="">
                 </button>
+
                 <div class="font-menu" id="font-menu">
                     <button type="button" class="font-option" style="font-family: 'Arial', sans-serif;">Arial</button>
                     <button type="button" class="font-option" style="font-family: 'Mate', serif;">Mate</button>
@@ -97,7 +115,9 @@
                     <button type="button" class="font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
                     
                 </div>
+
             </div>
+        
             <div class="toolitems">
                 <button type="button" aria-label="color" id="textColor-btn">
                     <img src="assets/main-toolbar/color.png" alt="">
@@ -106,6 +126,7 @@
                     <img src="assets/main-toolbar/bckcolor.png" alt="">
                 </button>
             </div>
+
             <div class="toolitems">
                 <button type="button" aria-label="bullet-points" id="bulletPoint-btn">
                     <img src="assets/main-toolbar/bullet.png" alt="">
@@ -114,6 +135,7 @@
                     <img src="assets/main-toolbar/num.png" alt="">
                 </button>
             </div>
+
             <div class="toolitems">
                 <button type="button" aria-label="music" id="music-btn">
                     <img src="assets/main-toolbar/music.png" alt="">
@@ -125,7 +147,10 @@
                     <img src="assets/main-toolbar/mic2.png" alt="">
                 </button>
             </div>
+            
         </div>
+
+        <!--------------------------------------------------Main text-------------------------------------------------->
         <div class="main-text" id="main-text" name="main-text" contenteditable="true"></div>
     </main>
 </body>
