@@ -1,7 +1,7 @@
-/* ===== Fuente ===== */
+/* ===== Font ===== */
 @import url('https://fonts.googleapis.com/css2?family=Mate:ital@0;1&display=swap');
 
-/* ===== Variables (tema oscuro por defecto) ===== */
+/* ===== Variables (dark theme) ===== */
 :root {
     --background-color: rgb(16, 21, 31);
     --main-color: rgb(30, 30, 30);
@@ -17,7 +17,7 @@
     --text-sidebar-color: white;
 }
 
-/* ===== Tema claro ===== */
+/* ===== Light Theme ===== */
 @media (prefers-color-scheme: light) {
     :root {
         --background-color: rgb(196, 205, 223);
@@ -35,7 +35,7 @@
     }
 }
 
-/* ===== Reglas globales ===== */
+
 body {
     background-color: var(--background-color);
     font-family: sans-serif;

@@ -1,4 +1,4 @@
-/* ===== Contenedor de la barra ===== */
+/* ===== Toolbar container ===== */
 .main-toolbar {
     background-color: var(--main-toolbar-color);
     height: 45px;
@@ -10,7 +10,7 @@
     align-items: center;
 }
 
-/* ===== Grupos de botones ===== */
+/* ===== Buttons group ===== */
 .toolitems {
     display: flex;
     align-items: center;
@@ -24,7 +24,7 @@
     border: none;
 }
 
-/* ===== Botones ===== */
+/* ===== Buttons ===== */
 .main-toolbar button {
     background-color: var(--main-toolbar-scnd-color);
     width: 30px;
@@ -46,27 +46,80 @@
     height: 18px;
 }
 
-/* ===== Selector de fuente ===== */
+/* ===== Dropdown (shared) ===== */
 .font-dropdown-container {
     position: relative;
 }
 
-.main-toolbar .font-type-btn {
-    width: 100px;
-    color: var(--text-main-color);
-}
-
-.main-toolbar .font-type-btn img {
-    margin-left: auto;
+.main-toolbar .font-type-btn img,
+.main-toolbar .font-size-btn img {
     filter: var(--main-toolbar-font);
     transition: transform 0.3s ease;
 }
 
-.font-dropdown-container.open .font-type-btn img {
+.font-dropdown-container.open .font-type-btn img,
+.font-dropdown-container.open .font-size-btn img {
     transform: rotate(180deg);
 }
 
-/* ===== Menú desplegable ===== */
+/* ===== Font selector ===== */
+.main-toolbar .font-type-btn {
+    width: 100px;               
+    padding: 0 8px;
+    gap: 4px;
+    justify-content: space-between;
+    color: var(--text-main-color);
+}
+
+.main-toolbar .font-type-btn span {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.main-toolbar .font-type-btn img {
+    flex-shrink: 0;               
+}
+
+.main-toolbar .font-type-btn img {
+    margin-left: auto;
+}
+
+/* ===== Font size selector (input + arrow) ===== */
+.main-toolbar .font-size-box {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 6px;
+}
+
+.main-toolbar .font-size-box input {
+    width: 20px;
+    height: 100%;
+    padding: 0 0 0 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-main-color);
+    font-family: inherit;
+    font-size: .9rem;
+    text-align: center;
+}
+
+.main-toolbar .font-size-box input:focus {
+    outline: none;
+}
+
+.main-toolbar .font-size-box .font-size-btn {
+    width: 24px;
+    height: 100%;
+    padding: 0;
+}
+
+/* ===== Drop-down menu ===== */
 .font-menu {
     position: absolute;
     top: calc(100% + 6px);
@@ -87,13 +140,18 @@
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 
+.main-toolbar .font-menu.font-size-menu {
+    width: 40px;
+    max-height: 200px;
+}
+
 .font-dropdown-container.open .font-menu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0) scale(1);
 }
 
-/* ===== Opciones de fuente ===== */
+/* ===== Options ===== */
 .main-toolbar .font-option {
     width: 100%;
     height: auto;
