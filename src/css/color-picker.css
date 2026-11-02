@@ -1,0 +1,49 @@
+/* src/css/color-picker.css
+   Solo estiliza el menú desplegable. Los botones #textColor-btn y #text-colo-btn
+   siguen usando tu style.css. */
+
+.color-dropdown-container { position: relative; }
+
+/* Barra con el color actual bajo el icono */
+.color-main-btn { position: relative; }
+.color-main-btn::after {
+  content: "";
+  position: absolute;
+  left: 6px; right: 6px; bottom: 2px;
+  height: 3px;
+  background: var(--current-color, #FF0000);
+}
+
+/* Menú */
+.color-grid { display: none; position: absolute; top: 100%; left: 0; z-index: 50; margin-top: 4px; }
+.color-grid.open { display: block; }
+
+/* Selector */
+.cp { width: 244px; box-sizing: border-box; background: #fff; border: 1px solid #d1d1d1; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 6px 0; font: 14px "Segoe UI", system-ui, sans-serif; color: #222; position: relative; user-select: none; }
+.cp-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; background: none; border: 0; width: 100%; font: inherit; color: inherit; text-align: left; }
+.cp-item:hover, .cp-item:focus-visible { background: #ededed; outline: none; }
+.cp-item .ico { width: 18px; height: 18px; flex: none; display: grid; place-items: center; }
+.cp-item .chev { margin-left: auto; font-size: 12px; }
+.cp-title { font-weight: 600; padding: 10px 14px 6px; }
+.cp-title.tight { padding-top: 4px; }
+.cp-sep { height: 1px; background: #e1e1e1; margin: 6px 0; }
+
+.cp .row { display: grid; grid-template-columns: repeat(10, 18px); gap: 4px; padding: 0 14px; justify-content: start; }
+.cp .shades { margin-top: 6px; row-gap: 0; }
+.cp .shades + .shades { margin-top: 0; }
+.cp .std { padding-bottom: 8px; }
+
+.cp .sw { width: 18px; height: 18px; padding: 0; border: 1px solid transparent; background-clip: padding-box; cursor: pointer; box-sizing: border-box; }
+.cp .row.base .sw { border-color: #cfcfcf; }
+.cp .shades .sw { height: 16px; border: 0; }
+.cp .sw:hover { outline: 2px solid #8a8a8a; outline-offset: 1px; position: relative; z-index: 1; }
+.cp .sw[aria-pressed="true"] { outline: 2px solid #c42b1c; outline-offset: 1px; position: relative; z-index: 1; }
+.cp .sw:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 1px; }
+
+.cp .auto-box { width: 18px; height: 18px; background: #000; }
+.cp .auto-box.none { background: linear-gradient(to top right, transparent calc(50% - 1px), #c42b1c calc(50% - 1px), #c42b1c calc(50% + 1px), transparent calc(50% + 1px)); border: 1px solid #777; box-sizing: border-box; }
+.cp .grad-box { width: 18px; height: 18px; background: linear-gradient(135deg, #fff, #555); border: 1px solid #aaa; box-sizing: border-box; }
+
+.cp .submenu { display: none; position: absolute; left: calc(100% - 4px); bottom: 4px; background: #fff; border: 1px solid #d1d1d1; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 10px; gap: 6px; grid-template-columns: repeat(4, 34px); }
+.cp .submenu.open { display: grid; }
+.cp .submenu .sw { width: 34px; height: 34px; border: 1px solid #cfcfcf; }

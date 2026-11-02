@@ -1,6 +1,6 @@
 // =============== imports =============== //
 import { initKeyboard } from './keyboard.js';
-
+import { initColorPicker } from './color-picker.js';
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
 const bold_btn = document.getElementById('bold-btn');
@@ -8,9 +8,9 @@ const italic_btn = document.getElementById('italic-btn');
 const underline_btn = document.getElementById('underline-btn');
 const bulletPoint_btn = document.getElementById('bulletPoint-btn');
 const numPoints_btn = document.getElementById('numPoints-btn');
+const fontType_btn = document.getElementById('font-type-btn');
 
-const fontBtn = document.getElementById('font-type-btn');
-const fontLabel = fontBtn.querySelector('span');
+const fontLabel = fontType_btn.querySelector('span');
 const sizeInput = document.getElementById('font-size-input');
 const sizeOptions = document.querySelectorAll('.size-option');
 
@@ -147,3 +147,17 @@ markSelectedSize(DEFAULT_SIZE);
 
 // =============== Init =============== //
 initKeyboard(main_text);
+initColorPicker({
+    container: document.querySelector('.color-dropdown-container'),
+    editor: main_text,
+});
+
+initColorPicker({
+    container: document.getElementById('highlight-color-dropdown'),
+    editor: main_text,
+    command: 'hiliteColor',
+    initial: '#FFFF00',
+    auto: 'transparent',
+    autoLabel: 'Sin color',
+    autoIcon: 'none',
+});

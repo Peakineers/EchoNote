@@ -64,7 +64,7 @@
 
 /* ===== Font selector ===== */
 .main-toolbar .font-type-btn {
-    width: 100px;               
+    width: 100px;
     padding: 0 8px;
     gap: 4px;
     justify-content: space-between;
@@ -81,10 +81,7 @@
 }
 
 .main-toolbar .font-type-btn img {
-    flex-shrink: 0;               
-}
-
-.main-toolbar .font-type-btn img {
+    flex-shrink: 0;
     margin-left: auto;
 }
 
@@ -171,4 +168,102 @@
 .main-toolbar .font-option.selected {
     background-color: var(--main-toolbar-color);
     font-weight: bold;
+}
+
+/* ===== Color (texto y resaltado): botón + flecha ===== */
+.color-btn-box {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 6px;
+}
+
+.main-toolbar .color-btn-box button {
+    background: transparent;
+}
+
+.main-toolbar .color-main-btn {
+    width: 30px;
+}
+
+.main-toolbar .color-caret-btn {
+    width: 20px;
+    height: 100%;
+    padding: 0;
+}
+
+.main-toolbar .color-caret-btn img {
+    filter: var(--main-toolbar-font);
+    transition: transform 0.3s ease;
+}
+
+.color-caret-btn[aria-expanded="true"] img {
+    transform: rotate(180deg);
+}
+
+/* ===== Color: menú ===== */
+.main-toolbar .color-grid {
+    top: calc(100% + 6px);
+}
+
+.color-grid .cp {
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Anula el 30x30 y el fondo que `.main-toolbar button` da a todos los botones */
+.main-toolbar .cp .cp-item {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    background: none;
+    color: var(--text-main-color);
+}
+
+.main-toolbar .cp .cp-item:hover,
+.main-toolbar .cp .cp-item:focus-visible {
+    background-color: var(--main-color);
+}
+
+.color-grid .cp-sep {
+    background-color: var(--main-toolbar-color);
+}
+
+.color-grid .cp .auto-box {
+    border: 1px solid #777;
+    box-sizing: border-box;
+}
+
+.color-grid .cp .submenu {
+    background-color: var(--main-toolbar-scnd-color);
+    border: none;
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== Color: cuadros (anular estilos globales de botón) ===== */
+.main-toolbar .cp .sw {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 0;
+    display: block;
+}
+
+.main-toolbar .cp .row.base .sw {
+    border: 1px solid #777;
+}
+
+.main-toolbar .cp .shades .sw {
+    height: 16px;
+    border: 0;
+}
+
+.main-toolbar .cp .submenu .sw {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #777;
 }
