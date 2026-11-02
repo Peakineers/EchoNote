@@ -68,6 +68,8 @@
 .search-bar .search {
     background-color: var(--sidebar-searchbar-color);
     border-radius: 0;
+    padding-top: 4px;
+    padding-left: 8px;
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
     overflow: hidden;
@@ -76,6 +78,8 @@
 .search-bar .mic {
     background-color: var(--sidebar-searchbar-color);
     border-radius: 0;
+    padding-top: 6px;
+    padding-left: 15px;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
     overflow: hidden;

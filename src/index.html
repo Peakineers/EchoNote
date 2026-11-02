@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/src/css/style.css">
+    <link rel="stylesheet" href="/src/css/color-picker.css">
     <script type="module" src="/src/js/main.js"></script>
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -24,7 +25,7 @@
         
         <!--------------------------------------------------Search bar-------------------------------------------------->
         <form class="search-bar">
-            <button type="submit"  aria-label="submit" class="search">
+            <button type="submit" aria-label="submit" class="search">
                 <img src="assets/search.png" alt="">
             </button>
             <input
@@ -66,7 +67,7 @@
             <div class="note" role="note">Homework</div>
         </div>        
         
-        <button class="plus" type ="button" aria-label="plus" id ="plus-btn">
+        <button class="plus" type="button" aria-label="plus" id="plus-btn">
             <img src="assets/plus.png" alt="">
         </button>
         
@@ -78,8 +79,8 @@
     
     <!--------------------------------------------------Main-------------------------------------------------->
     <main>
-        <h1>New Note</h1>
-        
+        <h1 spellcheck="false" contenteditable="true">New Note</h1>
+
         <!--------------------------------------------------Main toolbar-------------------------------------------------->
         <div class="main-toolbar">
 
@@ -112,7 +113,7 @@
                         <button type="button" class="font-option" style="font-family: 'Verdana', sans-serif;">Verdana</button>
                         <button type="button" class="font-option" style="font-family: 'Trebuchet MS', sans-serif;">Trebuchet MS</button>
                         <button type="button" class="font-option" style="font-family: 'Snap ITC', sans-serif;">Snap ITC</button>
-                        <button type="button" class="font-option" style="font-family: 'Comic Sans MS', sans-serif;">Comic sans</button>
+                        <button type="button" class="font-option" style="font-family: 'Comic Sans MS', sans-serif;">Comic Sans</button>
                         <button type="button" class="font-option" style="font-family: 'Papyrus', sans-serif;">Papyrus</button>
                         <button type="button" class="font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
                     </div>
@@ -145,12 +146,33 @@
             </div>
         
             <div class="toolitems">
-                <button type="button" aria-label="color" id="textColor-btn">
-                    <img src="assets/main-toolbar/color.png" alt="">
-                </button>
-                <button type="button" aria-label="bck-color" id="bck-color-btn">
-                    <img src="assets/main-toolbar/bckcolor.png" alt="">
-                </button>
+               <!--------------------------------------------------Text Color-------------------------------------------------->
+                <div class="color-dropdown-container" id="text-color-dropdown">
+                    <div class="color-btn-box">
+                        <button type="button" class="color-main-btn" aria-label="text color" id="text-color-btn">
+                            <img src="assets/main-toolbar/color.png" alt="">
+                        </button>
+                        <button type="button" class="color-caret-btn" aria-label="text color options" id="text-color-menu-btn">
+                            <img src="assets/CaretDown.png" alt="">
+                        </button>
+                    </div>
+
+                    <div class="color-grid"></div>
+                </div>
+
+               <!--------------------------------------------------Highlight Color-------------------------------------------------->
+                <div class="color-dropdown-container" id="highlight-color-dropdown">
+                    <div class="color-btn-box">
+                        <button type="button" class="color-main-btn" aria-label="highlight color" id="highlight-color-btn">
+                            <img src="assets/main-toolbar/bckcolor.png" alt="">
+                        </button>
+                        <button type="button" class="color-caret-btn" aria-label="highlight color options" id="highlight-color-menu-btn">
+                            <img src="assets/CaretDown.png" alt="">
+                        </button>
+                    </div>
+
+                    <div class="color-grid"></div>
+                </div>
             </div>
 
             <div class="toolitems">
@@ -177,7 +199,7 @@
         </div>
 
         <!--------------------------------------------------Main text-------------------------------------------------->
-        <div class="main-text" id="main-text" name="main-text" contenteditable="true"></div>
+        <div class="main-text" id="main-text" contenteditable="true"></div>
     </main>
 </body>
 </html>
