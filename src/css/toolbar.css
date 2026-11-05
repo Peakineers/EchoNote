@@ -1,0 +1,269 @@
+/* ===== Toolbar container ===== */
+.main-toolbar {
+    background-color: var(--main-toolbar-color);
+    height: 45px;
+    margin-right: -32px;
+    margin-left: -32px;
+    margin-bottom: 1.5%;
+    padding-left: 33px;
+    display: flex;
+    align-items: center;
+}
+
+/* ===== Buttons group ===== */
+.toolitems {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-right: solid 2px #49454F;
+    padding-right: 8px;
+    margin-right: 8px;
+}
+
+.toolitems:last-child {
+    border: none;
+}
+
+/* ===== Buttons ===== */
+.main-toolbar button {
+    background-color: var(--main-toolbar-scnd-color);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-toolbar button img {
+    box-sizing: content-box;
+    filter: var(--main-toolbar-btn-color);
+    height: 18px;
+    width: 18px;
+}
+
+#mic2-btn img {
+    width: 15px;
+    height: 18px;
+}
+
+/* ===== Dropdown (shared) ===== */
+.font-dropdown-container {
+    position: relative;
+}
+
+.main-toolbar .font-type-btn img,
+.main-toolbar .font-size-btn img {
+    filter: var(--main-toolbar-font);
+    transition: transform 0.3s ease;
+}
+
+.font-dropdown-container.open .font-type-btn img,
+.font-dropdown-container.open .font-size-btn img {
+    transform: rotate(180deg);
+}
+
+/* ===== Font selector ===== */
+.main-toolbar .font-type-btn {
+    width: 100px;
+    padding: 0 8px;
+    gap: 4px;
+    justify-content: space-between;
+    color: var(--text-main-color);
+}
+
+.main-toolbar .font-type-btn span {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.main-toolbar .font-type-btn img {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+/* ===== Font size selector (input + arrow) ===== */
+.main-toolbar .font-size-box {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 6px;
+}
+
+.main-toolbar .font-size-box input {
+    width: 20px;
+    height: 100%;
+    padding: 0 0 0 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-main-color);
+    font-family: inherit;
+    font-size: .9rem;
+    text-align: center;
+}
+
+.main-toolbar .font-size-box input:focus {
+    outline: none;
+}
+
+.main-toolbar .font-size-box .font-size-btn {
+    width: 24px;
+    height: 100%;
+    padding: 0;
+}
+
+/* ===== Drop-down menu ===== */
+.font-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 10;
+    width: 220px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 6px;
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 10px;
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+
+    /* Oculto por defecto */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.main-toolbar .font-menu.font-size-menu {
+    width: 40px;
+    max-height: 200px;
+}
+
+.font-dropdown-container.open .font-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+/* ===== Options ===== */
+.main-toolbar .font-option {
+    width: 100%;
+    height: auto;
+    padding: 6px 12px;
+    justify-content: flex-start;
+    text-align: left;
+    background: none;
+    color: var(--text-main-color);
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.main-toolbar .font-option:hover {
+    background-color: var(--main-color);
+}
+
+.main-toolbar .font-option.selected {
+    background-color: var(--main-toolbar-color);
+    font-weight: bold;
+}
+
+/* ===== Color (texto y resaltado): botón + flecha ===== */
+.color-btn-box {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    background-color: var(--main-toolbar-scnd-color);
+    border-radius: 6px;
+}
+
+.main-toolbar .color-btn-box button {
+    background: transparent;
+}
+
+.main-toolbar .color-main-btn {
+    width: 30px;
+}
+
+.main-toolbar .color-caret-btn {
+    width: 20px;
+    height: 100%;
+    padding: 0;
+}
+
+.main-toolbar .color-caret-btn img {
+    filter: var(--main-toolbar-font);
+    transition: transform 0.3s ease;
+}
+
+.color-caret-btn[aria-expanded="true"] img {
+    transform: rotate(180deg);
+}
+
+/* ===== Color: menú ===== */
+.main-toolbar .color-grid {
+    top: calc(100% + 6px);
+}
+
+.color-grid .cp {
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Anula el 30x30 y el fondo que `.main-toolbar button` da a todos los botones */
+.main-toolbar .cp .cp-item {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    background: none;
+    color: var(--text-main-color);
+}
+
+.main-toolbar .cp .cp-item:hover,
+.main-toolbar .cp .cp-item:focus-visible {
+    background-color: var(--main-color);
+}
+
+.color-grid .cp-sep {
+    background-color: var(--main-toolbar-color);
+}
+
+.color-grid .cp .auto-box {
+    border: 1px solid #777;
+    box-sizing: border-box;
+}
+
+.color-grid .cp .submenu {
+    background-color: var(--main-toolbar-scnd-color);
+    border: none;
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== Color: cuadros (anular estilos globales de botón) ===== */
+.main-toolbar .cp .sw {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 0;
+    display: block;
+}
+
+.main-toolbar .cp .row.base .sw {
+    border: 1px solid #777;
+}
+
+.main-toolbar .cp .shades .sw {
+    height: 16px;
+    border: 0;
+}
+
+.main-toolbar .cp .submenu .sw {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #777;
+}

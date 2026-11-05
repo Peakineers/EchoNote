@@ -1,0 +1,62 @@
+/* ===== Main Box ===== */
+main {
+    background-color: var(--main-color);
+    width: 100%;
+    min-height: 97.5vh;
+    border-radius: 20px;
+    color: var(--text-main-color);
+    padding: 2rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+main > h1 {
+    margin-top: 0;
+    color: #738DAE;
+}
+
+main > h1:focus{
+    outline: none;
+}
+
+.main-text {
+    background-color: var(--main-color);
+    color: var(--text-main-color);
+    max-height: 68vh;
+    min-height: 68vh;
+    border: none;
+    resize: none;
+    font-family: sans-serif;
+    overflow-y: auto;
+}
+
+.main-text:focus {
+    outline: none;
+}
+
+.main-text ul {
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.main-text ul ul {
+    list-style: circle;
+}
+
+.main-text ul ul ul {
+    list-style: square;
+}
+
+.main-text ol {
+    padding-left: 20px;
+    list-style: decimal;
+}
+
+.main-text ol ol {
+    list-style: lower-alpha;   /* a, b, c */
+}
+
+.main-text ol ol ol {
+    list-style: lower-roman;   /* i, ii, iii */
+}

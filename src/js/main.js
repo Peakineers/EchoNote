@@ -1,0 +1,163 @@
+// =============== imports =============== //
+import { initKeyboard } from './keyboard.js';
+import { initColorPicker } from './color-picker.js';
+// =============== DOM References =============== //
+const main_text = document.getElementById('main-text');
+const bold_btn = document.getElementById('bold-btn');
+const italic_btn = document.getElementById('italic-btn');
+const underline_btn = document.getElementById('underline-btn');
+const bulletPoint_btn = document.getElementById('bulletPoint-btn');
+const numPoints_btn = document.getElementById('numPoints-btn');
+const fontType_btn = document.getElementById('font-type-btn');
+
+const fontLabel = fontType_btn.querySelector('span');
+const sizeInput = document.getElementById('font-size-input');
+const sizeOptions = document.querySelectorAll('.size-option');
+
+const DEFAULT_SIZE = 11;
+
+// =============== Selection helpers =============== //
+// El input de tamaño le quita el foco al editor, así que guardamos la selección
+let savedRange = null;
+
+document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (sel.rangeCount && main_text.contains(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+    }
+});
+
+function restoreSelection() {
+    if (!savedRange) return;
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedRange);
+}
+
+// =============== Helpers =============== //
+function format(command, value = null) {
+    // @ts-ignore
+    document.execCommand(command, false, value);
+    main_text.focus();
+}
+
+// execCommand('fontSize') solo admite 1-7: se usa 7 como marca
+// y luego se sustituye por el tamaño real en px
+function applyFontSize(px) {
+    // @ts-ignore
+    document.execCommand('fontSize', false, '7');
+    main_text.querySelectorAll('font[size="7"]').forEach((el) => {
+        el.removeAttribute('size');
+        el.style.fontSize = px + 'px';
+    });
+    main_text.focus();
+}
+
+function closeAllDropdowns(except = null) {
+    document.querySelectorAll('.font-dropdown-container.open').forEach((c) => {
+        if (c !== except) c.classList.remove('open');
+    });
+}
+
+// Evita que los botones roben la selección del editor
+document.querySelectorAll('.toolitems button').forEach((btn) => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+});
+
+// =============== Formatting buttons =============== //
+bold_btn.addEventListener('click', () => format('bold'));
+italic_btn.addEventListener('click', () => format('italic'));
+underline_btn.addEventListener('click', () => format('underline'));
+bulletPoint_btn.addEventListener('click', () => format('insertUnorderedList'));
+numPoints_btn.addEventListener('click', () => format('insertOrderedList'));
+
+// =============== Dropdowns (abrir / cerrar) =============== //
+document.querySelectorAll('.font-dropdown-container').forEach((container) => {
+    const btn = container.querySelector('button');
+    btn.addEventListener('click', () => {
+        closeAllDropdowns(container);
+        container.classList.toggle('open');
+    });
+});
+
+document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('.font-dropdown-container')) {
+        closeAllDropdowns();
+    }
+});
+
+// =============== Font family =============== //
+const fontOptions = document.querySelectorAll('#font-menu .font-option');
+
+fontOptions.forEach((option) => {
+    option.addEventListener('click', () => {
+        const fontFamily = option.style.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
+        format('fontName', fontFamily);
+
+        fontLabel.textContent = option.textContent;
+        fontOptions.forEach((o) => o.classList.remove('selected'));
+        option.classList.add('selected');
+
+        closeAllDropdowns();
+    });
+});
+
+// =============== Font size =============== //
+function markSelectedSize(size) {
+    sizeOptions.forEach((opt) => {
+        opt.classList.toggle('selected', opt.dataset.size === String(size));
+    });
+}
+
+function setSize(value) {
+    const size = Math.min(Math.max(parseInt(value, 10) || DEFAULT_SIZE, 1), 200);
+    sizeInput.value = size;
+    markSelectedSize(size);
+    restoreSelection();
+    applyFontSize(size+5);
+}
+
+// Elegir desde el desplegable
+sizeOptions.forEach((option) => {
+    option.addEventListener('click', () => {
+        setSize(option.dataset.size);
+        closeAllDropdowns();
+    });
+});
+
+// Escribir a mano: solo números, y aplicar con Enter
+sizeInput.addEventListener('input', () => {
+    sizeInput.value = sizeInput.value.replace(/\D/g, '');
+});
+
+sizeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        setSize(sizeInput.value);
+    }
+});
+
+// Si se sale del campo vacío, restaurar el valor por defecto
+sizeInput.addEventListener('blur', () => {
+    if (!sizeInput.value) sizeInput.value = DEFAULT_SIZE;
+});
+
+// Marcar el tamaño por defecto al cargar
+markSelectedSize(DEFAULT_SIZE);
+
+// =============== Init =============== //
+initKeyboard(main_text);
+initColorPicker({
+    container: document.querySelector('.color-dropdown-container'),
+    editor: main_text,
+});
+
+initColorPicker({
+    container: document.getElementById('highlight-color-dropdown'),
+    editor: main_text,
+    command: 'hiliteColor',
+    initial: '#FFFF00',
+    auto: 'transparent',
+    autoLabel: 'Sin color',
+    autoIcon: 'none',
+});
