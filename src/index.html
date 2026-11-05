@@ -3,103 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/src/css/style.css">
-    <link rel="stylesheet" href="/src/css/color-picker.css">
-    <script type="module" src="/src/js/main.js"></script>
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <!-- style.css ya importa base, editor, toolbar, sidebar, color-picker y tooltip -->
+    <link rel="stylesheet" href="/src/css/style.css">
+    <script type="module" src="/src/js/main.js"></script>
 </head>
 
 <body>
     <!--------------------------------------------------Sidebar-------------------------------------------------->
-    <aside class="sidebar">
-    
+    <aside class="sidebar" aria-label="Notes sidebar">
+
         <!--------------------------------------------------EchoNotes logo-------------------------------------------------->
         <div class="sidebar-logo">
-            <button type="button" class="btn-menu" aria-label="open menu">
+            <button type="button" class="btn-menu" aria-label="Open menu" data-tooltip="Open menu" data-tooltip-pos="right">
                 <img src="assets/menu.png" alt="">
             </button>
-            <img src="assets/echoNoteLogo.png" alt="logo">
+            <img src="assets/echoNoteLogo.png" alt="EchoNotes logo">
             <p>Echo<span style="color: #738DAE;">Notes</span></p>
         </div>
-        
+
         <!--------------------------------------------------Search bar-------------------------------------------------->
-        <form class="search-bar">
-            <button type="submit" aria-label="submit" class="search">
+        <form class="search-bar" role="search">
+            <button type="submit" class="search" aria-label="Search" data-tooltip="Search">
                 <img src="assets/search.png" alt="">
             </button>
             <input
-            type="search"
-            name="q"
-            placeholder="Search notes"
-            aria-label="Search notes"
-            required>
-            <button aria-label="microphone" class="mic">
+                type="search"
+                name="q"
+                placeholder="Search notes"
+                aria-label="Search notes"
+                required>
+            <!-- type="button": sin esto, dentro de un form actuaría como "enviar" -->
+            <button type="button" class="mic" aria-label="Voice search" data-tooltip="Voice search">
                 <img src="assets/mic.png" alt="">
             </button>
         </form>
-        
+
         <!--------------------------------------------------Sidebar buttons-------------------------------------------------->
-        <div class="sidebar-btns" role="notes-manipulation">
-            <button type="button" aria-label="add folder" class="add-folder-btn" id="add-folder-btn">
+        <div class="sidebar-btns" role="group" aria-label="Notes actions">
+            <button type="button" class="add-folder-btn" id="add-folder-btn" aria-label="Add folder" data-tooltip="Add folder">
                 <img src="assets/FolderSimplePlus.png" alt="">
             </button>
-            <button type="button" aria-label="add note" class="add-note-btn" id="add-note-btn">
+            <button type="button" class="add-note-btn" id="add-note-btn" aria-label="Add note" data-tooltip="Add note">
                 <img src="assets/FilePlus.png" alt="">
             </button>
-            <button type="button" aria-label="sort notes" class="sort-btn" id="sort-btn">
+            <button type="button" class="sort-btn" id="sort-btn" aria-label="Sort notes" data-tooltip="Sort notes">
                 <img src="assets/sort.png" alt="">
             </button>
-            <button type="button" aria-label="trash" class="trash-btn" id="trash-btn">
+            <button type="button" class="trash-btn" id="trash-btn" aria-label="Trash" data-tooltip="Trash">
                 <img src="assets/trash.png" alt="">
             </button>
         </div>
-        
+
         <!--------------------------------------------------Folder/Notes-------------------------------------------------->
-        <div class="folder" role="folder">
-            <button type="button" class="folder-title" role="folder-title" id="folder-btn">
+        <div class="folder">
+            <button type="button" class="folder-title" id="folder-btn">
                 <img src="assets/CaretDown.png" alt="">
                 University
                 <img class="folder-img" src="assets/Folder.png" alt="">
             </button>
-            <div class="note" role="note">Reminders</div>
-            <div class="note" role="note">Homework</div>
-            <div class="note" role="note">Homework</div>
-        </div>        
-        
-        <button class="plus" type="button" aria-label="plus" id="plus-btn">
+            <div class="note">Reminders</div>
+            <div class="note">Homework</div>
+            <div class="note">Homework</div>
+        </div>
+
+        <button type="button" class="plus" id="plus-btn" aria-label="Add widgets" data-tooltip="Add widgets" data-tooltip-pos="right">
             <img src="assets/plus.png" alt="">
         </button>
-        
-        <button class="settings" type="button" aria-label="settings" id="settings-btn">
+
+        <button type="button" class="settings" id="settings-btn" aria-label="Settings" data-tooltip="Settings" data-tooltip-pos="right">
             <img src="assets/settings.png" alt="">
         </button>
 
     </aside>
-    
+
     <!--------------------------------------------------Main-------------------------------------------------->
     <main>
-        <h1 spellcheck="false" contenteditable="true">New Note</h1>
+        <h1 spellcheck="false" contenteditable="true" role="textbox" aria-label="Note title">New Note</h1>
 
         <!--------------------------------------------------Main toolbar-------------------------------------------------->
-        <div class="main-toolbar">
+        <div class="main-toolbar" role="toolbar" aria-label="Text formatting">
 
             <div class="toolitems">
-                <button type="button" aria-label="bold" class="bold-btn" id="bold-btn">
+                <button type="button" class="bold-btn" id="bold-btn" aria-label="Bold" data-tooltip="Bold">
                     <img src="assets/main-toolbar/Bold.png" alt="">
                 </button>
-                <button type="button" aria-label="italic" class="italic-btn" id="italic-btn">
+                <button type="button" class="italic-btn" id="italic-btn" aria-label="Italic" data-tooltip="Italic">
                     <img src="assets/main-toolbar/Italic.png" alt="">
                 </button>
-                <button type="button" aria-label="underline" class="underline-btn" id="underline-btn">
+                <button type="button" class="underline-btn" id="underline-btn" aria-label="Underline" data-tooltip="Underline">
                     <img src="assets/main-toolbar/Underline.png" alt="">
                 </button>
             </div>
-        
+
             <div class="toolitems">
                 <!--------------------------------------------------Font Selector-------------------------------------------------->
                 <div class="font-dropdown-container">
-                    <button type="button" aria-label="font" class="font-type-btn" id="font-type-btn">
+                    <button type="button" class="font-type-btn" id="font-type-btn" aria-label="Font" data-tooltip="Font">
                         <span>Mate</span>
                         <img src="assets/CaretDown.png" alt="">
                     </button>
@@ -118,15 +119,15 @@
                         <button type="button" class="font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
                     </div>
                 </div>
-                
+
                <!--------------------------------------------------Font Size-------------------------------------------------->
                 <div class="font-dropdown-container">
-                   <div class="font-size-box">
-                        <input type="text" inputmode="numeric" maxlength="3" id="font-size-input" value="11" aria-label="font size">
-                        <button type="button" aria-label="font size options" class="font-size-btn" id="font-size-btn">
+                    <div class="font-size-box">
+                        <input type="text" inputmode="numeric" maxlength="3" id="font-size-input" value="11" aria-label="Font size" data-tooltip="Font size">
+                        <button type="button" class="font-size-btn" id="font-size-btn" aria-label="Font size options" data-tooltip="Font size options">
                             <img src="assets/CaretDown.png" alt="">
                         </button>
-                    </div> 
+                    </div>
 
                     <div class="font-menu font-size-menu" id="font-size-menu">
                         <button type="button" class="font-option size-option" data-size="8">8</button>
@@ -141,18 +142,18 @@
                         <button type="button" class="font-option size-option" data-size="32">32</button>
                         <button type="button" class="font-option size-option" data-size="48">48</button>
                     </div>
-                </div> 
+                </div>
 
             </div>
-        
+
             <div class="toolitems">
                <!--------------------------------------------------Text Color-------------------------------------------------->
                 <div class="color-dropdown-container" id="text-color-dropdown">
                     <div class="color-btn-box">
-                        <button type="button" class="color-main-btn" aria-label="text color" id="text-color-btn">
+                        <button type="button" class="color-main-btn" id="text-color-btn" aria-label="Text color" data-tooltip="Text color">
                             <img src="assets/main-toolbar/color.png" alt="">
                         </button>
-                        <button type="button" class="color-caret-btn" aria-label="text color options" id="text-color-menu-btn">
+                        <button type="button" class="color-caret-btn" id="text-color-menu-btn" aria-label="Text color options" data-tooltip="Text color options">
                             <img src="assets/CaretDown.png" alt="">
                         </button>
                     </div>
@@ -163,10 +164,10 @@
                <!--------------------------------------------------Highlight Color-------------------------------------------------->
                 <div class="color-dropdown-container" id="highlight-color-dropdown">
                     <div class="color-btn-box">
-                        <button type="button" class="color-main-btn" aria-label="highlight color" id="highlight-color-btn">
+                        <button type="button" class="color-main-btn" id="highlight-color-btn" aria-label="Highlight color" data-tooltip="Highlight color">
                             <img src="assets/main-toolbar/bckcolor.png" alt="">
                         </button>
-                        <button type="button" class="color-caret-btn" aria-label="highlight color options" id="highlight-color-menu-btn">
+                        <button type="button" class="color-caret-btn" id="highlight-color-menu-btn" aria-label="Highlight color options" data-tooltip="Highlight color options">
                             <img src="assets/CaretDown.png" alt="">
                         </button>
                     </div>
@@ -176,30 +177,30 @@
             </div>
 
             <div class="toolitems">
-                <button type="button" aria-label="bullet-points" id="bulletPoint-btn">
+                <button type="button" id="bulletPoint-btn" aria-label="Bulleted list" data-tooltip="Bulleted list">
                     <img src="assets/main-toolbar/bullet.png" alt="">
                 </button>
-                <button type="button" aria-label="numbers" id="numPoints-btn">
+                <button type="button" id="numPoints-btn" aria-label="Numbered list" data-tooltip="Numbered list">
                     <img src="assets/main-toolbar/num.png" alt="">
                 </button>
             </div>
 
             <div class="toolitems">
-                <button type="button" aria-label="music" id="music-btn">
+                <button type="button" id="music-btn" aria-label="Add audio" data-tooltip="Add audio">
                     <img src="assets/main-toolbar/music.png" alt="">
                 </button>
-                <button type="button" aria-label="picture" id="picture-btn">
+                <button type="button" id="picture-btn" aria-label="Add picture" data-tooltip="Add picture">
                     <img src="assets/main-toolbar/picture.png" alt="">
                 </button>
-                <button type="button" aria-label="microphone" id="mic2-btn">
+                <button type="button" id="mic2-btn" aria-label="Text to speech" data-tooltip="Text to speech">
                     <img src="assets/main-toolbar/mic2.png" alt="">
                 </button>
             </div>
-            
+
         </div>
 
         <!--------------------------------------------------Main text-------------------------------------------------->
-        <div class="main-text" id="main-text" contenteditable="true"></div>
+        <div class="main-text" id="main-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content"></div>
     </main>
 </body>
 </html>

@@ -1,6 +1,8 @@
 // =============== imports =============== //
 import { initKeyboard } from './keyboard.js';
 import { initColorPicker } from './color-picker.js';
+import { initTooltips } from './tooltip.js';
+
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
 const bold_btn = document.getElementById('bold-btn');
@@ -161,3 +163,5 @@ initColorPicker({
     autoLabel: 'Sin color',
     autoIcon: 'none',
 });
+
+initTooltips();
