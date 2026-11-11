@@ -1,0 +1,71 @@
+/* src/css/settings.css */
+.settings-menu {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    width: 270px;
+    padding: 12px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background-color: var(--sidebar-secondary-color);
+    color: var(--text-sidebar-color);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.settings-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.settings-menu h2 {
+    margin: 0 0 8px;
+    padding: 0 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+.settings-menu div[role="group"] + h2 {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--sidebar-searchbar-color);
+}
+
+.settings-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.settings-option:hover {
+    background-color: var(--sidebar-searchbar-color);
+}
+
+.settings-option:has(input:checked) {
+    background-color: var(--sidebar-folder-color);
+    font-weight: bold;
+}
+
+.settings-option:has(input:focus-visible) {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.settings-option input {
+    accent-color: #738DAE;
+    margin: 0;
+}

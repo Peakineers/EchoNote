@@ -1,8 +1,9 @@
 /* ===== Font ===== */
 @import url('https://fonts.googleapis.com/css2?family=Mate:ital@0;1&display=swap');
 
-/* ===== Variables (dark theme) ===== */
+/* ===== Variables (dark theme, por defecto) ===== */
 :root {
+    color-scheme: dark;
     --background-color: rgb(16, 21, 31);
     --main-color: rgb(30, 30, 30);
     --main-toolbar-color: rgb(3, 2, 2, 0.22);
@@ -15,11 +16,14 @@
     --sidebar-folder-color: rgb(17, 28, 50);
     --text-main-color: white;
     --text-sidebar-color: white;
+    --accent-color: #738DAE;
 }
 
-/* ===== Light Theme ===== */
+/* ===== Light Theme =====
+   Modo "Sistema": claro solo si el sistema lo pide Y el usuario no ha forzado ningún tema. */
 @media (prefers-color-scheme: light) {
-    :root {
+    :root:not([data-theme]) {
+        color-scheme: light;
         --background-color: rgb(196, 205, 223);
         --main-color: rgb(255, 255, 255);
         --main-toolbar-color: rgb(236, 236, 237);
@@ -33,6 +37,80 @@
         --text-main-color: black;
         --text-sidebar-color: white;
     }
+}
+
+/* Claro forzado por el usuario (mismos valores que el bloque de arriba) */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --background-color: rgb(196, 205, 223);
+    --main-color: rgb(255, 255, 255);
+    --main-toolbar-color: rgb(236, 236, 237);
+    --main-toolbar-scnd-color: rgb(217, 217, 217);
+    --main-toolbar-btn-color: none;
+    --main-toolbar-font: invert(1);
+    --sidebar-main-color: rgb(27, 39, 65);
+    --sidebar-secondary-color: rgb(38, 55, 83);
+    --sidebar-searchbar-color: rgb(72, 85, 111);
+    --sidebar-folder-color: rgb(17, 28, 50);
+    --text-main-color: black;
+    --text-sidebar-color: white;
+}
+
+/* ===== Rojo-verde (protanopia / deuteranopia) =====
+   Evita rojo, verde y marrón. Usa azul + amarillo anaranjado (basado en Okabe-Ito). */
+:root[data-theme="cb-redgreen"] {
+    color-scheme: dark;
+    --background-color: rgb(10, 14, 22);
+    --main-color: rgb(24, 26, 32);
+    --main-toolbar-color: rgb(3, 2, 2, 0.22);
+    --main-toolbar-scnd-color: rgb(40, 43, 52);
+    --main-toolbar-btn-color: invert(1);
+    --main-toolbar-font: none;
+    --sidebar-main-color: rgb(8, 38, 66);
+    --sidebar-secondary-color: rgb(14, 62, 104);
+    --sidebar-searchbar-color: rgb(40, 96, 140);
+    --sidebar-folder-color: rgb(5, 26, 48);
+    --text-main-color: white;
+    --text-sidebar-color: white;
+    --accent-color: #F0B429;
+}
+
+/* ===== Azul-amarillo (tritanopia) =====
+   Evita azul/verde y amarillo/violeta. Usa neutros cálidos y un acento rosado. */
+:root[data-theme="cb-blueyellow"] {
+    color-scheme: dark;
+    --background-color: rgb(22, 16, 19);
+    --main-color: rgb(32, 28, 30);
+    --main-toolbar-color: rgb(3, 2, 2, 0.22);
+    --main-toolbar-scnd-color: rgb(52, 46, 49);
+    --main-toolbar-btn-color: invert(1);
+    --main-toolbar-font: none;
+    --sidebar-main-color: rgb(52, 30, 40);
+    --sidebar-secondary-color: rgb(82, 46, 62);
+    --sidebar-searchbar-color: rgb(120, 70, 92);
+    --sidebar-folder-color: rgb(36, 20, 28);
+    --text-main-color: white;
+    --text-sidebar-color: white;
+    --accent-color: #FF9DB0;
+}
+
+/* ===== Monocromo (acromatopsia / alto contraste) =====
+   Solo grises: la separación entre zonas depende únicamente de la luminosidad. */
+:root[data-theme="cb-mono"] {
+    color-scheme: dark;
+    --background-color: rgb(0, 0, 0);
+    --main-color: rgb(14, 14, 14);
+    --main-toolbar-color: rgb(3, 2, 2, 0.22);
+    --main-toolbar-scnd-color: rgb(44, 44, 44);
+    --main-toolbar-btn-color: invert(1);
+    --main-toolbar-font: none;
+    --sidebar-main-color: rgb(24, 24, 24);
+    --sidebar-secondary-color: rgb(56, 56, 56);
+    --sidebar-searchbar-color: rgb(92, 92, 92);
+    --sidebar-folder-color: rgb(8, 8, 8);
+    --text-main-color: white;
+    --text-sidebar-color: white;
+    --accent-color: #FFFFFF;
 }
 
 
