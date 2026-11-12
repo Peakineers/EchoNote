@@ -2,6 +2,8 @@
 // Menú de configuración que se abre con el botón de ajustes.
 // Ahora mismo incluye el tema (Sistema / Claro / Oscuro); se puede ampliar con más secciones.
 
+import { ttsSupported, onVoicesChanged, loadVoiceURI, saveVoiceURI } from './tts.js';
+
 const STORAGE_KEY = 'echonotes-theme';
 // Una sola lista: todos los temas están disponibles para todo el mundo.
 // El primer valor es el que se guarda y se usa en data-theme (debe coincidir con base.css).
@@ -38,6 +40,49 @@ function saveTheme(theme) {
     }
 }
 
+// Nombre legible del idioma de una voz ("es-ES" -> "Spanish (Spain)")
+function langLabel(tag) {
+    try {
+        return new Intl.DisplayNames([navigator.language], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
+    } catch {
+        return tag;
+    }
+}
+
+// Rellena el desplegable solo con las voces de Google, mostrando únicamente el idioma de cada una.
+// El idioma del navegador va primero.
+function fillVoices(select, voices) {
+    const mine = navigator.language.split('-')[0].toLowerCase();
+    const google = voices
+        .filter((v) => /^google/i.test(v.name))
+        .map((voice) => {
+            const tag = voice.lang.replace('_', '-');
+            return { voice, label: langLabel(tag), mine: tag.toLowerCase().startsWith(mine) };
+        })
+        .sort((a, b) => Number(b.mine) - Number(a.mine) || a.label.localeCompare(b.label));
+
+    // Si dos voces comparten idioma, se numeran para poder distinguirlas
+    const total = new Map();
+    google.forEach(({ label }) => total.set(label, (total.get(label) || 0) + 1));
+    const seen = new Map();
+
+    select.innerHTML = '';
+    select.add(new Option('System default', ''));
+    google.forEach(({ voice, label }) => {
+        let text = label;
+        if (total.get(label) > 1) {
+            const n = (seen.get(label) || 0) + 1;
+            seen.set(label, n);
+            text = `${label} (${n})`;
+        }
+        select.add(new Option(text, voice.voiceURI));
+    });
+
+    const saved = loadVoiceURI();
+    select.value = google.some(({ voice }) => voice.voiceURI === saved) ? saved : '';
+    select.disabled = google.length === 0;
+}
+
 // "system" quita data-theme para que mande el tema del sistema
 function applyTheme(theme) {
     const root = document.documentElement;
@@ -65,10 +110,22 @@ export function initSettings({ button }) {
                     <input type="radio" name="theme" value="${value}" ${value === theme ? 'checked' : ''}>
                     <span>${label}</span>
                 </label>`).join('')}
-        </div>`).join('');
+        </div>`).join('') + (ttsSupported ? `
+        <h2 id="settings-speech-title">Text to speech</h2>
+        <div role="group" aria-labelledby="settings-speech-title">
+            <label class="settings-field">
+                <span>Voice</span>
+                <select class="settings-select" id="tts-voice"></select>
+            </label>
+        </div>` : '');
     document.body.append(menu);
 
+    // Las voces cargan de forma asíncrona: onVoicesChanged vuelve a rellenar la lista cuando llegan
+    const voiceSelect = menu.querySelector('#tts-voice');
+    if (voiceSelect) onVoicesChanged((voices) => fillVoices(voiceSelect, voices));
+
     menu.addEventListener('change', (e) => {
+        if (e.target === voiceSelect) saveVoiceURI(voiceSelect.value);
         if (!(e.target instanceof HTMLInputElement) || e.target.name !== 'theme') return;
         theme = e.target.value;
         applyTheme(theme);

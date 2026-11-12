@@ -69,3 +69,42 @@
     accent-color: #738DAE;
     margin: 0;
 }
+
+/* ===== Campo con desplegable (voz) ===== */
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.9rem;
+}
+
+.settings-select {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--sidebar-searchbar-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.settings-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.settings-select:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.settings-select option,
+.settings-select optgroup {
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+}
