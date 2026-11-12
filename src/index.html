@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
-    <!-- style.css ya importa base, editor, toolbar, sidebar, color-picker y tooltip -->
+
+    <!-- Aplica el tema guardado antes de pintar la página (evita el parpadeo) -->
+    <script>
+        try {
+            const t = localStorage.getItem('echonotes-theme');
+            if (t && t !== 'system') document.documentElement.dataset.theme = t;
+        } catch {}
+    </script>
+
+    <!-- style.css ya importa base, editor, toolbar, sidebar, color-picker, tooltip, settings y speech -->
     <link rel="stylesheet" href="/src/css/style.css">
     <script type="module" src="/src/js/main.js"></script>
 </head>
@@ -20,7 +29,7 @@
                 <img src="assets/menu.png" alt="">
             </button>
             <img src="assets/echoNoteLogo.png" alt="EchoNotes logo">
-            <p>Echo<span style="color: #738DAE;">Notes</span></p>
+            <p>Echo<span style="color: var(--accent-color);">Notes</span></p>
         </div>
 
         <!--------------------------------------------------Search bar-------------------------------------------------->
@@ -192,7 +201,7 @@
                 <button type="button" id="picture-btn" aria-label="Add picture" data-tooltip="Add picture">
                     <img src="assets/main-toolbar/picture.png" alt="">
                 </button>
-                <button type="button" id="mic2-btn" aria-label="Text to speech" data-tooltip="Text to speech">
+                <button type="button" id="mic2-btn" aria-label="Dictate" data-tooltip="Dictate">
                     <img src="assets/main-toolbar/mic2.png" alt="">
                 </button>
             </div>
