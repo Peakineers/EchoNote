@@ -1,0 +1,23 @@
+/* src/css/speech.css */
+
+/* Botón mientras escucha: contorno con el color de acento del tema (no depende solo del rojo) */
+.listening {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+    animation: speech-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes speech-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-color) 35%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .listening { animation: none; }
+}
+
+/* Navegador sin soporte */
+.speech-unsupported {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
