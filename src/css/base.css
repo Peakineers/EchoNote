@@ -114,6 +114,23 @@
 }
 
 
+/* ===== Tema personalizado =====
+   settings.js escribe en <html> solo 6 colores (--custom-*) más los filtros de los iconos.
+   El resto de tonos se calculan aquí a partir de ellos. */
+:root[data-theme="custom"] {
+    --background-color: var(--custom-bg, #10151f);
+    --main-color: var(--custom-main, #1e1e1e);
+    --main-toolbar-color: color-mix(in srgb, var(--custom-main, #1e1e1e) 88%, var(--custom-text, #ffffff) 12%);
+    --main-toolbar-scnd-color: color-mix(in srgb, var(--custom-main, #1e1e1e) 78%, var(--custom-text, #ffffff) 22%);
+    --sidebar-main-color: var(--custom-sidebar, #1b2741);
+    --sidebar-secondary-color: color-mix(in srgb, var(--custom-sidebar, #1b2741) 82%, var(--custom-sidebar-text, #ffffff) 18%);
+    --sidebar-searchbar-color: color-mix(in srgb, var(--custom-sidebar, #1b2741) 65%, var(--custom-sidebar-text, #ffffff) 35%);
+    --sidebar-folder-color: color-mix(in srgb, var(--custom-sidebar, #1b2741) 85%, black 15%);
+    --text-main-color: var(--custom-text, #ffffff);
+    --text-sidebar-color: var(--custom-sidebar-text, #ffffff);
+    --accent-color: var(--custom-accent, #738dae);
+}
+
 body {
     background-color: var(--background-color);
     font-family: sans-serif;

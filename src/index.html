@@ -10,7 +10,12 @@
     <script>
         try {
             const t = localStorage.getItem('echonotes-theme');
-            if (t && t !== 'system') document.documentElement.dataset.theme = t;
+            if (t && t !== 'system') {
+                const root = document.documentElement;
+                const custom = t === 'custom' || t.startsWith('custom:');
+                root.dataset.theme = custom ? 'custom' : t;
+                if (custom) root.style.cssText = localStorage.getItem('echonotes-custom-css') || '';
+            }
         } catch {}
     </script>
 
