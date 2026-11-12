@@ -1,12 +1,9 @@
 // src/js/settings.js
 // Menú de configuración que se abre con el botón de ajustes.
-// Ahora mismo incluye el tema (Sistema / Claro / Oscuro); se puede ampliar con más secciones.
 
 import { ttsSupported, onVoicesChanged, loadVoiceURI, saveVoiceURI } from './tts.js';
 
 const STORAGE_KEY = 'echonotes-theme';
-// Una sola lista: todos los temas están disponibles para todo el mundo.
-// El primer valor es el que se guarda y se usa en data-theme (debe coincidir con base.css).
 const GROUPS = [
     {
         id: 'themes',
@@ -35,12 +32,9 @@ function loadTheme() {
 function saveTheme(theme) {
     try {
         localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-        /* sin almacenamiento: el tema dura solo la sesión */
-    }
+    } catch {}
 }
 
-// Nombre legible del idioma de una voz ("es-ES" -> "Spanish (Spain)")
 function langLabel(tag) {
     try {
         return new Intl.DisplayNames([navigator.language], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
@@ -49,9 +43,8 @@ function langLabel(tag) {
     }
 }
 
-// Rellena el desplegable solo con las voces de Google, mostrando únicamente el idioma de cada una.
-// El idioma del navegador va primero.
-function fillVoices(select, voices) {
+// Rellena el menú desplegable personalizado con las voces disponibles
+function fillVoices(menuContainer, voices, selectCallback) {
     const mine = navigator.language.split('-')[0].toLowerCase();
     const google = voices
         .filter((v) => /^google/i.test(v.name))
@@ -61,13 +54,15 @@ function fillVoices(select, voices) {
         })
         .sort((a, b) => Number(b.mine) - Number(a.mine) || a.label.localeCompare(b.label));
 
-    // Si dos voces comparten idioma, se numeran para poder distinguirlas
     const total = new Map();
     google.forEach(({ label }) => total.set(label, (total.get(label) || 0) + 1));
     const seen = new Map();
 
-    select.innerHTML = '';
-    select.add(new Option('System default', ''));
+    const saved = loadVoiceURI();
+    
+    // Create default option
+    let html = `<button type="button" class="font-option ${!saved ? 'selected' : ''}" data-uri="">System default</button>`;
+
     google.forEach(({ voice, label }) => {
         let text = label;
         if (total.get(label) > 1) {
@@ -75,25 +70,31 @@ function fillVoices(select, voices) {
             seen.set(label, n);
             text = `${label} (${n})`;
         }
-        select.add(new Option(text, voice.voiceURI));
+        const isSelected = voice.voiceURI === saved ? 'selected' : '';
+        html += `<button type="button" class="font-option ${isSelected}" data-uri="${voice.voiceURI}">${text}</button>`;
     });
 
-    const saved = loadVoiceURI();
-    select.value = google.some(({ voice }) => voice.voiceURI === saved) ? saved : '';
-    select.disabled = google.length === 0;
+    menuContainer.innerHTML = html;
+
+    // Attach click events to options
+    menuContainer.querySelectorAll('.font-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+            const uri = opt.getAttribute('data-uri');
+            saveVoiceURI(uri);
+            selectCallback(opt.textContent);
+            menuContainer.querySelectorAll('.font-option').forEach((o) => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            menuContainer.closest('.font-dropdown-container')?.classList.remove('open');
+        });
+    });
 }
 
-// "system" quita data-theme para que mande el tema del sistema
 function applyTheme(theme) {
     const root = document.documentElement;
     if (theme === 'system') delete root.dataset.theme;
     else root.dataset.theme = theme;
 }
 
-/**
- * @param {Object} opts
- * @param {HTMLElement} opts.button  botón que abre el menú (#settings-btn)
- */
 export function initSettings({ button }) {
     let theme = loadTheme();
     applyTheme(theme);
@@ -102,6 +103,9 @@ export function initSettings({ button }) {
     menu.className = 'settings-menu';
     menu.setAttribute('role', 'dialog');
     menu.setAttribute('aria-label', 'Settings');
+    
+    const savedVoice = loadVoiceURI();
+    // We will render a custom font-dropdown-container inside the settings panel for TTS
     menu.innerHTML = GROUPS.map((group) => `
         <h2 id="settings-${group.id}-title">${group.title}</h2>
         <div role="group" aria-labelledby="settings-${group.id}-title">
@@ -113,26 +117,56 @@ export function initSettings({ button }) {
         </div>`).join('') + (ttsSupported ? `
         <h2 id="settings-speech-title">Text to speech</h2>
         <div role="group" aria-labelledby="settings-speech-title">
-            <label class="settings-field">
-                <span>Voice</span>
-                <select class="settings-select" id="tts-voice"></select>
-            </label>
+            <div class="font-dropdown-container settings-tts-container">
+                <button type="button" class="font-type-btn settings-tts-btn" aria-label="TTS Voice">
+                    <span id="tts-voice-label">System default</span>
+                    <img src="assets/CaretDown.png" alt="">
+                </button>
+                <div class="font-menu" id="tts-voice-menu"></div>
+            </div>
         </div>` : '');
+
     document.body.append(menu);
 
-    // Las voces cargan de forma asíncrona: onVoicesChanged vuelve a rellenar la lista cuando llegan
-    const voiceSelect = menu.querySelector('#tts-voice');
-    if (voiceSelect) onVoicesChanged((voices) => fillVoices(voiceSelect, voices));
+    const ttsContainer = menu.querySelector('.settings-tts-container');
+    const ttsBtn = menu.querySelector('.settings-tts-btn');
+    const ttsVoiceMenu = menu.querySelector('#tts-voice-menu');
+    const ttsVoiceLabel = menu.querySelector('#tts-voice-label');
+
+    if (ttsBtn && ttsContainer) {
+        ttsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ttsContainer.classList.toggle('open');
+        });
+    }
+
+    // Close custom dropdown when clicking elsewhere inside settings
+    menu.addEventListener('click', (e) => {
+        if (!e.target.closest('.font-dropdown-container') && ttsContainer) {
+            ttsContainer.classList.remove('open');
+        }
+    });
+
+    if (ttsVoiceMenu) {
+        onVoicesChanged((voices) => {
+            fillVoices(ttsVoiceMenu, voices, (label) => {
+                if (ttsVoiceLabel) ttsVoiceLabel.textContent = label;
+            });
+            // Update initial label if a voice was saved
+            const currentSelected = ttsVoiceMenu.querySelector('.font-option.selected');
+            if (currentSelected && ttsVoiceLabel) {
+                ttsVoiceLabel.textContent = currentSelected.textContent;
+            }
+        });
+    }
 
     menu.addEventListener('change', (e) => {
-        if (e.target === voiceSelect) saveVoiceURI(voiceSelect.value);
         if (!(e.target instanceof HTMLInputElement) || e.target.name !== 'theme') return;
         theme = e.target.value;
         applyTheme(theme);
         saveTheme(theme);
     });
 
-    // El menú aparece justo encima del botón de ajustes
     function position() {
         const r = button.getBoundingClientRect();
         menu.style.left = Math.max(r.left, 8) + 'px';

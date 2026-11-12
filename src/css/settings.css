@@ -108,3 +108,80 @@
     background-color: var(--sidebar-folder-color);
     color: var(--text-sidebar-color);
 }
+
+/* Add to src/css/settings.css */
+.settings-tts-container {
+    position: relative;
+    width: 100%;
+    padding: 0 8px;
+}
+
+#tts-voice-menu {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    width: calc(100% - 16px);
+    left: 8px;
+}
+
+.settings-tts-btn {
+    width: 100%;
+    background-color: var(--sidebar-searchbar-color);
+    color: var(--text-sidebar-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+}
+
+.settings-tts-btn img {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+}
+
+/* Optional: flip the caret arrow when open */
+.settings-tts-container.open .settings-tts-btn img {
+    transform: rotate(180deg);
+}
+
+/* ===== Settings TTS Voice Dropdown Color Matching ===== */
+#tts-voice-menu {
+    border: 1px solid var(--sidebar-searchbar-color);
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    padding: 5px;
+    color: var(--text-sidebar-color);
+}
+
+#tts-voice-menu .font-option {
+    background-color: transparent;
+    color: var(--text-sidebar-color);
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    transition: background-color 0.2s ease;
+}
+
+#tts-voice-menu .font-option:hover,
+#tts-voice-menu .font-option:focus-visible {
+    background-color: var(--sidebar-secondary-color);
+    outline: none;
+}
+
+#tts-voice-menu .font-option.selected {
+    background-color: var(--sidebar-folder-color);
+    font-weight: bold;
+}
