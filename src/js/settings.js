@@ -15,6 +15,7 @@ const BUILTIN_THEMES = [
     ['dark', 'Dark'],
     ['cb-redgreen', 'Ocean'],
     ['cb-blueyellow', 'Rose'],
+    ['cb-blueyellow-light', 'Rose Light'],
     ['cb-mono', 'Monochrome'],
 ];
 

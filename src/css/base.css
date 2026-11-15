@@ -57,7 +57,7 @@
 }
 
 /* ===== Rojo-verde (protanopia / deuteranopia) =====
-   Evita rojo, verde y marrón. Usa azul + amarillo anaranjado (basado en Okabe-Ito). */
+   Evita rojo, verde y marrón. Usa azules con un acento celeste (Okabe-Ito "sky blue"). */
 :root[data-theme="cb-redgreen"] {
     color-scheme: dark;
     --background-color: rgb(10, 14, 22);
@@ -72,7 +72,7 @@
     --sidebar-folder-color: rgb(5, 26, 48);
     --text-main-color: white;
     --text-sidebar-color: white;
-    --accent-color: #F0B429;
+    --accent-color: #56B4E9;
 }
 
 /* ===== Azul-amarillo (tritanopia) =====
@@ -92,6 +92,26 @@
     --text-main-color: white;
     --text-sidebar-color: white;
     --accent-color: #FF9DB0;
+}
+
+/* ===== Rose claro (variante clara de Rose, tritanopia) =====
+   Fondo y editor claros con neutros cálidos; sidebar vino oscuro. El acento rosa (#D6567F)
+   tiene contraste ≥ 3:1 tanto sobre el editor claro (título) como sobre la sidebar (logo). */
+:root[data-theme="cb-blueyellow-light"] {
+    color-scheme: light;
+    --background-color: rgb(244, 232, 236);
+    --main-color: rgb(255, 251, 252);
+    --main-toolbar-color: rgb(238, 226, 230);
+    --main-toolbar-scnd-color: rgb(222, 206, 212);
+    --main-toolbar-btn-color: none;
+    --main-toolbar-font: invert(1);
+    --sidebar-main-color: rgb(60, 28, 42);
+    --sidebar-secondary-color: rgb(92, 48, 66);
+    --sidebar-searchbar-color: rgb(128, 76, 98);
+    --sidebar-folder-color: rgb(42, 20, 30);
+    --text-main-color: rgb(38, 20, 28);
+    --text-sidebar-color: white;
+    --accent-color: #D6567F;
 }
 
 /* ===== Monocromo (acromatopsia / alto contraste) =====
