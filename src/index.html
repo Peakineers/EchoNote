@@ -16,6 +16,10 @@
                 root.dataset.theme = custom ? 'custom' : t;
                 if (custom) root.style.cssText = localStorage.getItem('echonotes-custom-css') || '';
             }
+            // Debe ir después del tema: un tema personalizado reescribe el estilo en línea de <html>
+            const w = Number(localStorage.getItem('echonotes-sidebar-width'));
+            if (w >= 200) document.documentElement.style.setProperty('--sidebar-width', w + 'px');
+            if (localStorage.getItem('echonotes-sidebar-collapsed') === '1') document.documentElement.dataset.sidebar = 'collapsed';
         } catch {}
     </script>
 
@@ -30,7 +34,7 @@
 
         <!--------------------------------------------------EchoNotes logo-------------------------------------------------->
         <div class="sidebar-logo">
-            <button type="button" class="btn-menu" aria-label="Open menu" data-tooltip="Open menu" data-tooltip-pos="right">
+            <button type="button" class="btn-menu" aria-label="Collapse sidebar" data-tooltip="Collapse sidebar" data-tooltip-pos="right">
                 <img src="assets/menu.png" alt="">
             </button>
             <img src="assets/echoNoteLogo.png" alt="EchoNotes logo">

@@ -1,0 +1,154 @@
+/* src/css/sidebar-resize.css
+   Importar el ÚLTIMO en style.css: sobrescribe el ancho fijo de 16vw de base.css y sidebar.css. */
+
+:root {
+    /* Ancho por defecto: 16vw, pero nunca menos que el mínimo que mide sidebar-resize.js
+       (lo que necesita el título "EchoNotes" y los botones). JS lo cambia a px al arrastrar. */
+    --sidebar-width: max(16vw, var(--sidebar-min-width, 0px));
+    /* Ancho real de la columna: el de arriba, o 64px si la sidebar está contraída (ver abajo) */
+    --sidebar-col: var(--sidebar-width);
+}
+
+/* El ancho de la sidebar sale de la variable (antes era 16vw fijo) */
+body {
+    grid-template-columns: var(--sidebar-col) 1fr;
+}
+
+.sidebar-logo {
+    width: var(--sidebar-col);
+    padding-left: 12px; /* igual que el relleno de la sidebar: la hamburguesa y el botón de ajustes quedan alineados */
+}
+
+/* Hamburguesa y ajustes: botones de 40x40 situados a 12px del borde izquierdo en AMBOS estados.
+   Con la barra contraída (64px = 12 + 40 + 12) quedan justo centrados, y como no cambian de
+   posición, no saltan al contraer o expandir: la sidebar se encoge alrededor de ellos. */
+.btn-menu,
+.settings {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* La nota puede encogerse sin desbordar la ventana */
+main {
+    min-width: 0;
+}
+
+/* Antes el botón de ajustes se colocaba con margin-right: 190px, que se rompe con otros anchos */
+.settings {
+    align-self: flex-start;
+    margin-right: 0;
+}
+
+/* Botones de la sidebar: con la sidebar en su tamaño por defecto, el contenedor mide lo mismo que
+   la barra de búsqueda (ancho por defecto − 1.5rem de relleno de la sidebar + 3px del borde de
+   la barra). Si la sidebar se agranda, NO se expande: se queda de ese tamaño y centrado. */
+.sidebar-btns {
+    width: calc(max(16vw, var(--sidebar-min-width, 0px)) - 1.5rem + 3px);
+    max-width: 100%;
+    align-self: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+}
+
+/* ===== Barra de arrastre (vive en el hueco entre la sidebar y la nota) ===== */
+.sidebar {
+    position: relative;
+}
+
+.sidebar-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -12px;
+    width: 16px; /* zona de agarre cómoda, más ancha que la línea visible */
+    z-index: 5;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+/* Agarre visible siempre (para que se descubra), más marcado al interactuar */
+.sidebar-resizer::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 48px;
+    border-radius: 2px;
+    background-color: var(--accent-color);
+    opacity: 0.35;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s ease, height 0.2s ease;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+body.sidebar-resizing .sidebar-resizer::after {
+    opacity: 1;
+    height: 72px;
+}
+
+.sidebar-resizer:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+/* Mientras se arrastra: cursor fijo y sin seleccionar texto */
+body.sidebar-resizing,
+body.sidebar-resizing * {
+    cursor: col-resize !important;
+    user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-resizer::after {
+        transition: none;
+    }
+}
+
+/* ===== Sidebar contraída (botón de hamburguesa) =====
+   Queda una barra estrecha con solo la hamburguesa arriba y el botón de ajustes abajo. */
+html[data-sidebar="collapsed"] {
+    --sidebar-col: 64px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-logo > img,
+html[data-sidebar="collapsed"] .sidebar-logo p,
+html[data-sidebar="collapsed"] .search-bar,
+html[data-sidebar="collapsed"] .sidebar-btns,
+html[data-sidebar="collapsed"] .folder,
+html[data-sidebar="collapsed"] .plus,
+html[data-sidebar="collapsed"] .sidebar-resizer {
+    display: none;
+}
+
+/* La hamburguesa y el botón de ajustes NO cambian de alineación al contraer: así no saltan */
+
+/* Transición suave solo al pulsar la hamburguesa (no mientras se arrastra el borde) */
+body.sidebar-animating {
+    transition: grid-template-columns 0.3s ease;
+}
+
+body.sidebar-animating .sidebar-logo {
+    transition: width 0.3s ease;
+}
+
+/* Al expandir, el contenido que reaparece entra con un fundido en vez de aparecer de golpe */
+@keyframes sidebar-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+body.sidebar-animating .sidebar-logo > img,
+body.sidebar-animating .sidebar-logo p,
+body.sidebar-animating .search-bar,
+body.sidebar-animating .sidebar-btns,
+body.sidebar-animating .folder,
+body.sidebar-animating .plus {
+    animation: sidebar-fade-in 0.3s ease;
+}

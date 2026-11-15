@@ -4,6 +4,8 @@ import { initColorPicker } from './color-picker.js';
 import { initTooltips } from './tooltip.js';
 import { initSettings } from './settings.js';
 import { initSpeech } from './speech-to-text.js';
+import { initSidebarResize } from './sidebar-resize.js';
+import { initSidebarToggle } from './sidebar-toggle.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -171,9 +173,16 @@ initSettings({ button: document.getElementById('settings-btn') });
 initSpeech({
        button: document.getElementById('mic2-btn'),
        target: main_text,
-   });
+});
 
 initSpeech({
        button: document.querySelector('.mic'),
        target: document.querySelector('.search-bar input'),
 });
+
+initSidebarResize({ sidebar: document.querySelector('.sidebar') });
+initSidebarToggle({
+    button: document.querySelector('.btn-menu'),
+    sidebar: document.querySelector('.sidebar'),
+});
+
