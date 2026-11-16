@@ -244,7 +244,6 @@ function readCurrentColors() {
     }
     return colors;
 }
-
 // =============== Menú =============== //
 /**
  * @param {Object} opts
@@ -257,44 +256,67 @@ export function initSettings({ button }) {
     write(THEME_KEY, active);
     applyTheme(active, themes);
 
+    // `menu` es la capa oscura que cubre la pantalla; el popup vive dentro
     const menu = document.createElement('div');
-    menu.className = 'settings-menu';
-    menu.setAttribute('role', 'dialog');
-    menu.setAttribute('aria-label', 'Settings');
+    menu.className = 'settings-overlay';
     menu.innerHTML = `
-        <h2 id="settings-theme-title">Theme</h2>
-        <div role="group" aria-labelledby="settings-theme-title" data-list></div>
+    <div class="settings-menu" role="dialog" aria-modal="true" aria-label="Settings">
 
-        <button type="button" class="settings-link" data-new>New custom theme</button>
+        <nav class="settings-nav" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
+            <p class="settings-nav-title">Settings</p>
+            <button type="button" role="tab" class="settings-tab" id="settings-tab-theme"
+                    aria-controls="settings-panel-theme" aria-selected="true" data-tab="theme">Theme</button>
+            ${ttsSupported ? `
+            <button type="button" role="tab" class="settings-tab" id="settings-tab-tts"
+                    aria-controls="settings-panel-tts" aria-selected="false" tabindex="-1" data-tab="tts">Text to speech</button>` : ''}
+        </nav>
 
-        <div class="settings-custom" id="settings-editor" data-editor hidden>
-            <label class="settings-field">
-                <span>Theme name</span>
-                <input type="text" class="settings-name" data-name maxlength="24" autocomplete="off">
-            </label>
-            ${FIELDS.map(([key, label]) => `
-                <label class="settings-color">
-                    <span>${label}</span>
-                    <input type="color" data-key="${key}">
-                </label>`).join('')}
-            <p class="settings-warning" role="status" aria-live="polite" hidden></p>
-            <div class="settings-actions">
-                <button type="button" class="settings-link" data-duplicate>Duplicate</button>
-                <button type="button" class="settings-link" data-delete>Delete</button>
-            </div>
-            <button type="button" class="settings-link" data-done>Done</button>
+        <div class="settings-content">
+            <button type="button" class="settings-close" aria-label="Close settings" data-close>&#10005;</button>
+
+            <!-- ===== Theme ===== -->
+            <section class="settings-panel" role="tabpanel" id="settings-panel-theme"
+                     aria-labelledby="settings-tab-theme" data-panel="theme">
+                <h2>Theme</h2>
+                <div role="group" aria-label="Theme" data-list></div>
+
+                <button type="button" class="settings-link" data-new>New custom theme</button>
+
+                <div class="settings-custom" id="settings-editor" data-editor hidden>
+                    <label class="settings-field">
+                        <span>Theme name</span>
+                        <input type="text" class="settings-name" data-name maxlength="24" autocomplete="off">
+                    </label>
+                    ${FIELDS.map(([key, label]) => `
+                        <label class="settings-color">
+                            <span>${label}</span>
+                            <input type="color" data-key="${key}">
+                        </label>`).join('')}
+                    <p class="settings-warning" role="status" aria-live="polite" hidden></p>
+                    <div class="settings-actions">
+                        <button type="button" class="settings-link" data-duplicate>Duplicate</button>
+                        <button type="button" class="settings-link" data-delete>Delete</button>
+                    </div>
+                    <button type="button" class="settings-link" data-done>Done</button>
+                </div>
+            </section>
+
+            ${ttsSupported ? `
+            <!-- ===== Text to speech ===== -->
+            <section class="settings-panel" role="tabpanel" id="settings-panel-tts"
+                     aria-labelledby="settings-tab-tts" data-panel="tts" hidden>
+                <h2>Text to speech</h2>
+                <p class="settings-help">Voice used by the "Read aloud" button in the toolbar.</p>
+                <div class="font-dropdown-container settings-tts-container">
+                    <button type="button" class="font-type-btn settings-tts-btn" aria-label="TTS Voice">
+                        <span id="tts-voice-label">System default</span>
+                        <img src="assets/CaretDown.png" alt="">
+                    </button>
+                    <div class="font-menu" id="tts-voice-menu"></div>
+                </div>
+            </section>` : ''}
         </div>
-        ${ttsSupported ? `
-        <h2 id="settings-speech-title">Text to speech</h2>
-        <div role="group" aria-labelledby="settings-speech-title">
-            <div class="font-dropdown-container settings-tts-container">
-                <button type="button" class="font-type-btn settings-tts-btn" aria-label="TTS Voice">
-                    <span id="tts-voice-label">System default</span>
-                    <img src="assets/CaretDown.png" alt="">
-                </button>
-                <div class="font-menu" id="tts-voice-menu"></div>
-            </div>
-        </div>` : ''}`;
+    </div>`;
     document.body.append(menu);
 
     const list = menu.querySelector('[data-list]');
@@ -321,7 +343,7 @@ export function initSettings({ button }) {
         });
     }
 
-    // Cierra el desplegable al pulsar en otra parte del menú
+    // Cierra el desplegable al pulsar en otra parte del popup
     menu.addEventListener('click', (e) => {
         if (ttsContainer && !(e.target instanceof Element && e.target.closest('.font-dropdown-container'))) {
             ttsContainer.classList.remove('open');
@@ -333,13 +355,42 @@ export function initSettings({ button }) {
             fillVoices(ttsVoiceMenu, voices, (label) => {
                 if (ttsVoiceLabel) ttsVoiceLabel.textContent = label;
             });
-            // Actualiza la etiqueta si había una voz guardada
             const currentSelected = ttsVoiceMenu.querySelector('.font-option.selected');
             if (currentSelected && ttsVoiceLabel) {
                 ttsVoiceLabel.textContent = currentSelected.textContent;
             }
         });
     }
+
+    // --- Secciones de la barra lateral ---
+    const tabs = [...menu.querySelectorAll('[data-tab]')];
+    const panels = [...menu.querySelectorAll('[data-panel]')];
+
+    function showTab(name, { focus = false } = {}) {
+        tabs.forEach((tab) => {
+            const on = tab.dataset.tab === name;
+            tab.setAttribute('aria-selected', String(on));
+            tab.tabIndex = on ? 0 : -1;
+            if (on && focus) tab.focus();
+        });
+        panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== name; });
+        ttsContainer?.classList.remove('open');
+    }
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+
+    // Flechas arriba/abajo, Home y End para moverse entre secciones
+    menu.querySelector('.settings-nav').addEventListener('keydown', (e) => {
+        const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+        let next = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        showTab(tabs[next].dataset.tab, { focus: true });
+    });
 
     const activeCustom = () => themes.find((t) => CUSTOM_PREFIX + t.id === active) || null;
     // El editor solo se abre para el tema activo y cuando el usuario lo pide
@@ -426,7 +477,6 @@ export function initSettings({ button }) {
         applyTheme(active, themes);
         renderList();
         renderEditor();
-        position();
     }
 
     function addTheme(name, colors) {
@@ -503,7 +553,6 @@ export function initSettings({ button }) {
         } else {
             selectTheme(CUSTOM_PREFIX + id, { edit: true }); // se activa y se abre
         }
-        position();
         list.querySelector(`[data-edit-id="${id}"]`)?.focus();
     });
 
@@ -512,44 +561,43 @@ export function initSettings({ button }) {
         editingId = null;
         renderList();
         renderEditor();
-        position();
         list.querySelector(`[data-edit-id="${id}"]`)?.focus();
     });
 
     renderList();
     renderEditor();
 
-    // --- Posición y apertura: el menú aparece justo encima del botón de ajustes ---
-    function position() {
-        const r = button.getBoundingClientRect();
-        menu.style.left = Math.max(r.left, 8) + 'px';
-        menu.style.bottom = innerHeight - r.top + 8 + 'px';
-    }
-
+    // --- Abrir / cerrar el popup ---
     function setOpen(open) {
-        if (open) position();
         menu.classList.toggle('open', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open) menu.querySelector('input[name="theme"]:checked')?.focus();
+        if (open) {
+            ttsContainer?.classList.remove('open');
+            menu.querySelector('.settings-tab[aria-selected="true"]')?.focus();
+        }
     }
+
+    const isOpen = () => menu.classList.contains('open');
 
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-expanded', 'false');
 
-    button.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
-    document.addEventListener('click', (e) => {
-        // composedPath() se calcula al lanzar el evento: sigue valiendo aunque el botón pulsado
-        // se haya reemplazado al volver a dibujar la lista (menu.contains() daría false)
-        const path = e.composedPath();
-        if (!path.includes(menu) && !path.includes(button)) setOpen(false);
+    button.addEventListener('click', () => setOpen(!isOpen()));
+
+    menu.querySelector('[data-close]').addEventListener('click', () => {
+        setOpen(false);
+        button.focus();
     });
+
+    // Pulsar en la capa oscura (fuera del popup) lo cierra
+    menu.addEventListener('mousedown', (e) => {
+        if (e.target === menu) setOpen(false);
+    });
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && menu.classList.contains('open')) {
+        if (e.key === 'Escape' && isOpen()) {
             setOpen(false);
             button.focus();
         }
-    });
-    window.addEventListener('resize', () => {
-        if (menu.classList.contains('open')) position();
     });
 }
