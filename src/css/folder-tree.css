@@ -1,0 +1,38 @@
+/* src/css/folder-tree.css
+   Una línea vertical recta y continua que nace bajo la flecha de la carpeta y ATRAVIESA
+   el contenedor de cada nota. El texto de la nota queda a la derecha de la línea.
+   Importar DESPUÉS de sidebar.css. */
+
+.folder {
+    --tree-gap: 0.4rem;            /* separación entre notas (la misma que usa .folder) */
+    --tree-line-x: 21px;           /* posición de la línea: justo bajo el centro de la flecha */
+    --tree-line-width: 2px;
+    --tree-line-color: color-mix(in srgb, var(--text-sidebar-color) 45%, transparent);
+    --tree-note-margin: 6px;       /* margen izquierdo y derecho de las notas */
+    --tree-text-gap: 14px;         /* espacio entre la línea y el texto de la nota */
+    gap: var(--tree-gap);
+}
+
+/* Las notas ocupan casi todo el ancho de la carpeta, así la línea siempre cae dentro de ellas.
+   Su texto empieza después de la línea para que no se crucen. */
+.folder .note {
+    position: relative;
+    align-self: stretch;
+    width: auto;
+    margin-left: var(--tree-note-margin);
+    margin-right: var(--tree-note-margin);
+    padding-left: calc(var(--tree-line-x) - var(--tree-note-margin) + var(--tree-line-width) + var(--tree-text-gap));
+}
+
+/* Cada nota dibuja su tramo de línea: desde el borde inferior de la anterior (o de la carpeta)
+   hasta su propio borde inferior. Al estar alineados, se ve como una sola línea recta que
+   pasa por dentro de todas las notas. */
+.folder .note::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--tree-line-x) - var(--tree-note-margin));
+    top: calc(var(--tree-gap) * -1);
+    bottom: 0;
+    border-left: var(--tree-line-width) solid var(--tree-line-color);
+    pointer-events: none;
+}
