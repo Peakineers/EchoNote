@@ -1,5 +1,7 @@
 // src/js/settings.js
-// Menú de configuración: temas predefinidos y varios temas personalizados.
+// Menú de configuración: temas predefinidos, varios temas personalizados y voz de lectura (TTS).
+
+import { ttsSupported, onVoicesChanged, loadVoiceURI, saveVoiceURI } from './tts.js';
 
 const THEME_KEY = 'echonotes-theme';           // tema activo: "system", "dark", "custom:<id>"...
 const THEMES_KEY = 'echonotes-custom-themes';  // lista de temas personalizados
@@ -135,6 +137,61 @@ function contrastWarnings(c) {
     return warnings;
 }
 
+// =============== Voces (TTS) =============== //
+function langLabel(tag) {
+    try {
+        return new Intl.DisplayNames([navigator.language], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
+    } catch {
+        return tag;
+    }
+}
+
+// Rellena el menú desplegable personalizado con las voces disponibles
+function fillVoices(menuContainer, voices, selectCallback) {
+    const mine = navigator.language.split('-')[0].toLowerCase();
+    const google = voices
+        .filter((v) => /^google/i.test(v.name))
+        .map((voice) => {
+            const tag = voice.lang.replace('_', '-');
+            return { voice, label: langLabel(tag), mine: tag.toLowerCase().startsWith(mine) };
+        })
+        .sort((a, b) => Number(b.mine) - Number(a.mine) || a.label.localeCompare(b.label));
+
+    const total = new Map();
+    google.forEach(({ label }) => total.set(label, (total.get(label) || 0) + 1));
+    const seen = new Map();
+
+    const saved = loadVoiceURI();
+
+    // Create default option
+    let html = `<button type="button" class="font-option ${!saved ? 'selected' : ''}" data-uri="">System default</button>`;
+
+    google.forEach(({ voice, label }) => {
+        let text = label;
+        if (total.get(label) > 1) {
+            const n = (seen.get(label) || 0) + 1;
+            seen.set(label, n);
+            text = `${label} (${n})`;
+        }
+        const isSelected = voice.voiceURI === saved ? 'selected' : '';
+        html += `<button type="button" class="font-option ${isSelected}" data-uri="${voice.voiceURI}">${text}</button>`;
+    });
+
+    menuContainer.innerHTML = html;
+
+    // Attach click events to options
+    menuContainer.querySelectorAll('.font-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+            const uri = opt.getAttribute('data-uri');
+            saveVoiceURI(uri);
+            selectCallback(opt.textContent);
+            menuContainer.querySelectorAll('.font-option').forEach((o) => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            menuContainer.closest('.font-dropdown-container')?.classList.remove('open');
+        });
+    });
+}
+
 // =============== Aplicar temas =============== //
 // Variables que se escriben en <html> cuando el tema es personalizado
 function customVars(c) {
@@ -226,7 +283,18 @@ export function initSettings({ button }) {
                 <button type="button" class="settings-link" data-delete>Delete</button>
             </div>
             <button type="button" class="settings-link" data-done>Done</button>
-        </div>`;
+        </div>
+        ${ttsSupported ? `
+        <h2 id="settings-speech-title">Text to speech</h2>
+        <div role="group" aria-labelledby="settings-speech-title">
+            <div class="font-dropdown-container settings-tts-container">
+                <button type="button" class="font-type-btn settings-tts-btn" aria-label="TTS Voice">
+                    <span id="tts-voice-label">System default</span>
+                    <img src="assets/CaretDown.png" alt="">
+                </button>
+                <div class="font-menu" id="tts-voice-menu"></div>
+            </div>
+        </div>` : ''}`;
     document.body.append(menu);
 
     const list = menu.querySelector('[data-list]');
@@ -239,6 +307,39 @@ export function initSettings({ button }) {
     const deleteBtn = menu.querySelector('[data-delete]');
     let deleteTimer = null;
     let editingId = null; // id del tema personalizado cuyo editor está abierto (null = cerrado)
+
+    // --- Desplegable de voz (TTS) ---
+    const ttsContainer = menu.querySelector('.settings-tts-container');
+    const ttsBtn = menu.querySelector('.settings-tts-btn');
+    const ttsVoiceMenu = menu.querySelector('#tts-voice-menu');
+    const ttsVoiceLabel = menu.querySelector('#tts-voice-label');
+
+    if (ttsBtn && ttsContainer) {
+        ttsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ttsContainer.classList.toggle('open');
+        });
+    }
+
+    // Cierra el desplegable al pulsar en otra parte del menú
+    menu.addEventListener('click', (e) => {
+        if (ttsContainer && !(e.target instanceof Element && e.target.closest('.font-dropdown-container'))) {
+            ttsContainer.classList.remove('open');
+        }
+    });
+
+    if (ttsVoiceMenu) {
+        onVoicesChanged((voices) => {
+            fillVoices(ttsVoiceMenu, voices, (label) => {
+                if (ttsVoiceLabel) ttsVoiceLabel.textContent = label;
+            });
+            // Actualiza la etiqueta si había una voz guardada
+            const currentSelected = ttsVoiceMenu.querySelector('.font-option.selected');
+            if (currentSelected && ttsVoiceLabel) {
+                ttsVoiceLabel.textContent = currentSelected.textContent;
+            }
+        });
+    }
 
     const activeCustom = () => themes.find((t) => CUSTOM_PREFIX + t.id === active) || null;
     // El editor solo se abre para el tema activo y cuando el usuario lo pide

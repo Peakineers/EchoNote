@@ -3,6 +3,7 @@ import { initKeyboard } from './keyboard.js';
 import { initColorPicker } from './color-picker.js';
 import { initTooltips } from './tooltip.js';
 import { initSettings } from './settings.js';
+import { initTTS } from './tts.js';
 import { initSpeech } from './speech-to-text.js';
 import { initSidebarResize } from './sidebar-resize.js';
 import { initSidebarToggle } from './sidebar-toggle.js';
@@ -170,14 +171,16 @@ initColorPicker({
 
 initTooltips();
 initSettings({ button: document.getElementById('settings-btn') });
+initTTS({ button: document.getElementById('tts-btn'), source: main_text });
+
 initSpeech({
-       button: document.getElementById('mic2-btn'),
-       target: main_text,
+    button: document.getElementById('mic2-btn'),
+    target: main_text,
 });
 
 initSpeech({
-       button: document.querySelector('.mic'),
-       target: document.querySelector('.search-bar input'),
+    button: document.querySelector('.mic'),
+    target: document.querySelector('.search-bar input'),
 });
 
 initSidebarResize({ sidebar: document.querySelector('.sidebar') });
@@ -185,4 +188,3 @@ initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
 });
-

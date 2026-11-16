@@ -46,6 +46,21 @@
     height: 18px;
 }
 
+/* Icono SVG: usa el color del texto, así sirve en todos los temas */
+#tts-btn {
+    color: var(--text-main-color);
+}
+
+#tts-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+#tts-btn[aria-pressed="true"] {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+}
+
 /* ===== Dropdown (shared) ===== */
 .font-dropdown-container {
     position: relative;
@@ -267,4 +282,3 @@
     height: 34px;
     border: 1px solid #777;
 }
-
