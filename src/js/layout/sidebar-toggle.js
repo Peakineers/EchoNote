@@ -1,6 +1,8 @@
-// src/js/sidebar-toggle.js
+// src/js/layout/sidebar-toggle.js
 // Botón de hamburguesa: contrae la sidebar a una barra estrecha (solo quedan la hamburguesa
 // y el botón de ajustes) y la vuelve a expandir. El estado se guarda en el navegador.
+
+import { t, onLanguageChange } from '../i18n/index.js';
 
 const STORAGE_KEY = 'echonotes-sidebar-collapsed';
 
@@ -23,13 +25,14 @@ export function initSidebarToggle({ button, sidebar }) {
 
     if (!sidebar.id) sidebar.id = 'sidebar';
     button.setAttribute('aria-controls', sidebar.id);
+    button.dataset.i18nSkip = ''; // este botón gestiona sus propios textos: el traductor no lo toca
 
     const isCollapsed = () => root.dataset.sidebar === 'collapsed';
 
     // Texto del botón, tooltip y estado para lectores de pantalla
     function syncButton() {
         const collapsed = isCollapsed();
-        const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        const label = t(collapsed ? 'Expand sidebar' : 'Collapse sidebar');
         button.setAttribute('aria-expanded', String(!collapsed));
         button.setAttribute('aria-label', label);
         button.dataset.tooltip = label;
@@ -53,6 +56,7 @@ export function initSidebarToggle({ button, sidebar }) {
     // El script del <head> ya pudo aplicar el estado guardado antes de pintar
     if (read() && !isCollapsed()) root.dataset.sidebar = 'collapsed';
     syncButton();
+    onLanguageChange(syncButton);
 
     button.addEventListener('click', () => setCollapsed(!isCollapsed()));
 }

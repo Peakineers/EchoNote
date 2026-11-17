@@ -1,11 +1,13 @@
-/* styles.css */
+/* styles.css
+   Las rutas son relativas a este archivo. El orden importa: sidebar-resize.css sobrescribe
+   anchos de base.css y sidebar.css, y folder-tree.css va después de sidebar.css. */
 @import url('base.css');
-@import url('editor.css');
-@import url('toolbar.css');
-@import url('sidebar.css');
-@import url('color-picker.css');
-@import url('tooltip.css');
-@import url('settings.css');
-@import url('speech-to-text.css');
-@import url('sidebar-resize.css');
-@import url('folder-tree.css');
+@import url('layout/editor.css');
+@import url('components/toolbar.css');
+@import url('layout/sidebar.css');
+@import url('components/color-picker.css');
+@import url('components/tooltip.css');
+@import url('settings/index.css');
+@import url('components/speech-to-text.css');
+@import url('layout/sidebar-resize.css');
+@import url('layout/folder-tree.css');

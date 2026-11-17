@@ -1,0 +1,222 @@
+/* src/css/settings/theme-panel.css
+   Sección "Theme": lista de temas (radios), editor de temas personalizados y botones. */
+
+/* ===== Opciones de tema (radios) ===== */
+.settings-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    min-height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.settings-option:hover {
+    background-color: var(--sidebar-searchbar-color);
+}
+
+.settings-option:has(input:checked) {
+    background-color: var(--sidebar-folder-color);
+    font-weight: bold;
+}
+
+.settings-option:has(input:focus-visible) {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Radios personalizados: anillo + punto que crece al elegirlo.
+   El estado "elegido" se ve por la forma (punto relleno) y no solo por el color. */
+.settings-option input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2px solid color-mix(in srgb, var(--text-sidebar-color) 60%, transparent);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-option input[type="radio"]::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--text-sidebar-color);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.settings-option:hover input[type="radio"] {
+    border-color: var(--text-sidebar-color);
+}
+
+.settings-option input[type="radio"]:checked {
+    border-color: var(--text-sidebar-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 45%, transparent);
+}
+
+.settings-option input[type="radio"]:checked::after {
+    transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-option input[type="radio"],
+    .settings-option input[type="radio"]::after {
+        transition: none;
+    }
+}
+
+/* ===== Botones de la sección ===== */
+.settings-menu .settings-link {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    text-align: left;
+}
+
+.settings-menu .settings-link:focus-visible,
+.settings-color input:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.settings-menu .settings-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Confirmación de borrado: cambia el texto y el borde, no solo el color */
+.settings-menu .settings-link.confirming {
+    outline: 2px solid var(--text-sidebar-color);
+    font-weight: bold;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.settings-actions .settings-link {
+    flex: 1;
+    text-align: center;
+}
+
+/* ===== Editor del tema personalizado ===== */
+.settings-custom {
+    margin-top: 8px;
+    padding-top: 4px;
+    border-top: 1px solid var(--sidebar-searchbar-color);
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.9rem;
+}
+
+.settings-name {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 4px;
+    padding: 8px;
+    border: 1px solid var(--sidebar-searchbar-color);
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+}
+
+.settings-name:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.settings-color {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 0.9rem;
+}
+
+.settings-color input[type="color"] {
+    width: 44px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--sidebar-searchbar-color);
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.settings-warning {
+    margin: 8px 0 0;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--text-sidebar-color);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+.settings-warning::before {
+    content: "⚠ ";
+}
+
+/* ===== Fila de tema personalizado: radio + botón Edit ===== */
+.settings-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.settings-row .settings-option {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-row .settings-option span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.settings-menu .settings-edit {
+    flex: none;
+    min-width: 52px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    font-size: 0.8rem;
+}
+
+.settings-menu .settings-edit:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Editor abierto: el botón cambia de texto ("Close") y se subraya, no solo de color */
+.settings-menu .settings-edit[aria-expanded="true"] {
+    outline: 2px solid var(--text-sidebar-color);
+    font-weight: bold;
+}

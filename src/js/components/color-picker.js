@@ -22,28 +22,28 @@ const GRADIENTS = [
 ];
 
 const TEMPLATE = `
-  <div class="cp" role="dialog" aria-label="Selector de color">
-    <button type="button" class="cp-item" data-auto>
-      <span class="ico"><span class="auto-box"></span></span>Automático
-    </button>
-    <div class="cp-sep"></div>
-    <div class="cp-title">Colores del tema</div>
-    <div data-theme></div>
-    <div class="cp-sep"></div>
-    <div class="cp-title tight">Colores estándar</div>
-    <div class="row std" data-standard></div>
-    <div class="cp-sep" style="margin-top:0"></div>
-    <button type="button" class="cp-item" data-more>
-      <span class="ico">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg>
-      </span>Más colores...
-    </button>
-    <input type="color" data-native hidden>
-    <button type="button" class="cp-item" data-grad-btn aria-haspopup="true" aria-expanded="false">
-      <span class="ico"><span class="grad-box"></span></span>Degradado<span class="chev">&#10095;</span>
-    </button>
-    <div class="submenu" data-grad-menu></div>
-  </div>`;
+<div class="cp" role="dialog" aria-label="Color picker">
+  <button type="button" class="cp-item" data-auto>
+    <span class="ico"><span class="auto-box"></span></span><span data-i18n>Automatic</span>
+  </button>
+  <div class="cp-sep"></div>
+  <div class="cp-title" data-i18n>Theme colors</div>
+  <div data-theme></div>
+  <div class="cp-sep"></div>
+  <div class="cp-title tight" data-i18n>Standard colors</div>
+  <div class="row std" data-standard></div>
+  <div class="cp-sep" style="margin-top:0"></div>
+  <button type="button" class="cp-item" data-more>
+    <span class="ico">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg>
+    </span><span data-i18n>More colors...</span>
+  </button>
+  <input type="color" data-native hidden>
+  <button type="button" class="cp-item" data-grad-btn aria-haspopup="true" aria-expanded="false">
+    <span class="ico"><span class="grad-box"></span></span><span data-i18n>Gradient</span><span class="chev">&#10095;</span>
+  </button>
+  <div class="submenu" data-grad-menu></div>
+</div>`;
 
 function swatch(color, label) {
   const b = document.createElement("button");
@@ -71,7 +71,7 @@ export function initColorPicker({
   command = "foreColor",
   initial = "#FF0000",
   auto = "#000000",
-  autoLabel = "Automático",
+  autoLabel = "Automatic",
   autoIcon = "black", // "black" (cuadro negro) o "none" (cuadro vacío, para resaltado)
 }) {
   const menu = container.querySelector(".color-grid");
@@ -83,7 +83,7 @@ export function initColorPicker({
   const picker = menu.querySelector(".cp");
 
   const autoBtn = picker.querySelector("[data-auto]");
-  autoBtn.lastChild.textContent = autoLabel;
+  autoBtn.querySelector("[data-i18n]").dataset.i18n = autoLabel;
   if (autoIcon === "none") autoBtn.querySelector(".auto-box").classList.add("none");
   const native = picker.querySelector("[data-native]");
   const gradBtn = picker.querySelector("[data-grad-btn]");
@@ -100,8 +100,8 @@ export function initColorPicker({
     themeEl.append(row);
   }
   STANDARD.forEach((c) => picker.querySelector("[data-standard]").append(swatch(c)));
-  GRADIENTS.forEach((g) => gradMenu.append(swatch(g, "Degradado")));
-
+  swatch(g, "Gradient")
+  
   // Recordar la selección del editor (los clics en el menú no deben perderla)
   let savedRange = null;
   document.addEventListener("selectionchange", () => {
