@@ -1,4 +1,6 @@
-/* styles.css */
+/* styles.css
+   Las rutas son relativas a este archivo. El orden importa: sidebar-resize.css sobrescribe
+   anchos de base.css y sidebar.css, y folder-tree.css va después de sidebar.css. */
 @import url('base.css');
 @import url('layout/editor.css');
 @import url('components/toolbar.css');

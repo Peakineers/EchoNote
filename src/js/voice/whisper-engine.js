@@ -7,6 +7,8 @@
 // Cómo funciona: graba con MediaRecorder, corta el audio cuando detecta una pausa al hablar
 // y transcribe cada trozo. Por eso el texto aparece tras cada pausa, no palabra a palabra.
 
+import { t } from '../i18n/index.js';
+
 const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
 const MODEL = 'Xenova/whisper-tiny'; // para más precisión: 'Xenova/whisper-base' (descarga mayor)
 
@@ -150,10 +152,10 @@ export function createWhisperEngine({ lang, onText, onStatus }) {
                 stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 if (!running) return release();
 
-                onStatus?.('Loading speech model…');
+                onStatus?.(t('Loading speech model…'));
                 await loadTranscriber((p) => {
                     if (p.status === 'progress' && Number.isFinite(p.progress)) {
-                        onStatus?.(`Downloading speech model… ${Math.round(p.progress)}%`);
+                        onStatus?.(t('Downloading speech model… {n}%', { n: Math.round(p.progress) }));
                     }
                 });
                 onStatus?.('');
@@ -172,6 +174,7 @@ export function createWhisperEngine({ lang, onText, onStatus }) {
                 throw err;
             }
         },
+
         stop() {
             running = false;
             clearInterval(timer);

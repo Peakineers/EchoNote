@@ -232,13 +232,23 @@
     width: 14px;
 }
 
-/* ===== Settings ===== */
+/* ===== Icono de ajustes: toma el color del texto de la sidebar en cada tema ===== */
 .settings {
-    display: flex;
-    flex-direction: column;
-    margin-top: auto;
-    margin-right: 190px;
+    position: relative;
 }
 
+.settings img {
+    visibility: hidden; /* conserva el tamaño, pero se ve la versión coloreada */
+}
+
+.settings::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--text-sidebar-color);
+    -webkit-mask: url('../../assets/settings.png') center / 23px 23px no-repeat;
+    mask: url('../../assets/settings.png') center / 23px 23px no-repeat;
+    transition: background-color 0.3s ease;
+}
 
 

@@ -7,6 +7,7 @@ import { initTTS } from './voice/tts.js';
 import { initSpeech } from './voice/speech-to-text.js';
 import { initSidebarResize } from './layout/sidebar-resize.js';
 import { initSidebarToggle } from './layout/sidebar-toggle.js';
+import { initI18n } from './i18n/index.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -165,7 +166,7 @@ initColorPicker({
     command: 'hiliteColor',
     initial: '#FFFF00',
     auto: 'transparent',
-    autoLabel: 'Sin color',
+    autoLabel: 'No color',
     autoIcon: 'none',
 });
 
@@ -188,3 +189,4 @@ initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
 });
+initI18n();
