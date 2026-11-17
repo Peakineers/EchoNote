@@ -2,10 +2,12 @@
 // Sección "Text to speech": elegir la voz que usa el botón "Read aloud" de la barra.
 // La voz elegida se guarda con saveVoiceURI() (tts.js la lee al hablar).
 
-import { ttsSupported, onVoicesChanged, loadVoiceURI, saveVoiceURI } from '../voice/tts.js';
+import { ttsSupported, getVoices, onVoicesChanged, loadVoiceURI, saveVoiceURI } from '../voice/tts.js';
+import { getLanguage, onLanguageChange } from '../i18n/index.js';
+
 function langLabel(tag) {
     try {
-        return new Intl.DisplayNames([navigator.language], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
+        return new Intl.DisplayNames([getLanguage()], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
     } catch {
         return tag;
     }
@@ -89,7 +91,7 @@ export const ttsPanel = {
             </div>`;
     },
 
-    /** @param {HTMLElement} root  el <section> de esta sección */
+        /** @param {HTMLElement} root  el <section> de esta sección */
     init(root) {
         const dropdown = root.querySelector('.tts-dropdown');
         const btn = dropdown.querySelector('.tts-dropdown-btn');
@@ -118,15 +120,18 @@ export const ttsPanel = {
             }
         });
 
-        // Las voces cargan de forma asíncrona: se rellena ahora y cada vez que cambie la lista
-        onVoicesChanged((voices) => {
+        const refresh = (voices = getVoices()) => {
             fillVoices(menu, voices, (text) => {
                 label.textContent = text;
                 setOpen(false);
                 btn.focus();
             });
-            label.textContent = menu.querySelector('.tts-option.selected')?.textContent || 'System default';
-        });
+            label.textContent = menu.querySelector('.tts-option.selected')?.textContent || t('System default');
+        };
+
+        // Las voces cargan de forma asíncrona: se rellena ahora y cada vez que cambie la lista
+        onVoicesChanged(refresh);
+        onLanguageChange(() => refresh());
 
         return { reset: () => setOpen(false) };
     },

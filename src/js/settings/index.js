@@ -5,8 +5,10 @@
 
 import { themePanel } from './theme-panel.js';
 import { ttsPanel } from './tts-panel.js';
+import { languagePanel } from './language-panel.js';
 
-const PANELS = [themePanel, ttsPanel];
+const PANELS = [themePanel, languagePanel, ttsPanel];
+
 
 /**
  * @param {Object} opts

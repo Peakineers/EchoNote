@@ -156,7 +156,7 @@ markSelectedSize(DEFAULT_SIZE);
 // =============== Init =============== //
 initKeyboard(main_text);
 initColorPicker({
-    container: document.querySelector('.color-dropdown-container'),
+    container: document.getElementById('text-color-dropdown'),
     editor: main_text,
 });
 

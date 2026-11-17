@@ -1,4 +1,4 @@
-// src/js/color-picker.js
+// src/js/components/color-picker.js
 // Genera el selector de color dentro de ".color-grid" y aplica el color al editor.
 
 const THEME = [
@@ -100,8 +100,8 @@ export function initColorPicker({
     themeEl.append(row);
   }
   STANDARD.forEach((c) => picker.querySelector("[data-standard]").append(swatch(c)));
-  swatch(g, "Gradient")
-  
+  GRADIENTS.forEach((g, i) => gradMenu.append(swatch(g, `Gradient ${i + 1}`)));
+
   // Recordar la selección del editor (los clics en el menú no deben perderla)
   let savedRange = null;
   document.addEventListener("selectionchange", () => {
@@ -134,7 +134,7 @@ export function initColorPicker({
     } else {
       document.execCommand("styleWithCSS", false, true);
       document.execCommand(command, false, color);
-      // Devolverlo a false: tu applyFontSize() depende de que fontSize genere <font size="7">
+      // Devolverlo a false: applyFontSize() depende de que fontSize genere <font size="7">
       document.execCommand("styleWithCSS", false, false);
     }
   }
