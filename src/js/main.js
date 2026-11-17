@@ -1,12 +1,12 @@
 // =============== imports =============== //
-import { initKeyboard } from './keyboard.js';
-import { initColorPicker } from './color-picker.js';
-import { initTooltips } from './tooltip.js';
-import { initSettings } from './settings.js';
-import { initTTS } from './tts.js';
-import { initSpeech } from './speech-to-text.js';
-import { initSidebarResize } from './sidebar-resize.js';
-import { initSidebarToggle } from './sidebar-toggle.js';
+import { initKeyboard } from './editor/keyboard.js';
+import { initColorPicker } from './components/color-picker.js';
+import { initTooltips } from './components/tooltip.js';
+import { initSettings } from './settings/index.js';
+import { initTTS } from './voice/tts.js';
+import { initSpeech } from './voice/speech-to-text.js';
+import { initSidebarResize } from './layout/sidebar-resize.js';
+import { initSidebarToggle } from './layout/sidebar-toggle.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');

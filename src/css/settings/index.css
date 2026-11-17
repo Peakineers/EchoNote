@@ -1,0 +1,6 @@
+/* src/css/settings/index.css
+   Punto de entrada de los estilos de ajustes (lo importa style.css).
+   Las rutas de @import son relativas a este archivo. */
+@import url('popup.css');
+@import url('theme-panel.css');
+@import url('tts-panel.css');
