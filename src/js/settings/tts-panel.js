@@ -1,9 +1,9 @@
 // src/js/settings/tts-panel.js
 // Sección "Text to speech": elegir la voz que usa el botón "Read aloud" de la barra.
-// La voz elegida se guarda con saveVoiceURI() (tts.js la lee al hablar).
+// El desplegable es un dropdown de Bootstrap (bootstrap.bundle.min.js, cargado en index.html).
 
 import { ttsSupported, getVoices, onVoicesChanged, loadVoiceURI, saveVoiceURI } from '../voice/tts.js';
-import { getLanguage, onLanguageChange } from '../i18n/index.js';
+import { t, getLanguage, onLanguageChange } from '../i18n/index.js';
 
 function langLabel(tag) {
     try {
@@ -15,7 +15,7 @@ function langLabel(tag) {
 
 // Rellena el menú con todas las voces disponibles, agrupadas por idioma
 // (primero los idiomas del navegador). Los nombres se insertan como texto, nunca como HTML.
-function fillVoices(menu, voices, onPick) {
+function fillVoices(menu, voices) {
     const mine = navigator.language.split('-')[0].toLowerCase();
     const saved = loadVoiceURI();
     // Si la voz guardada ya no existe (o aún no ha cargado), se marca la del sistema
@@ -38,18 +38,18 @@ function fillVoices(menu, voices, onPick) {
     function option(text, uri) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'tts-option' + (uri === selectedUri ? ' selected' : '');
+        btn.className = 'dropdown-item' + (uri === selectedUri ? ' active' : '');
         btn.dataset.uri = uri;
         btn.textContent = text;
+        if (uri === selectedUri) btn.setAttribute('aria-current', 'true');
         return btn;
     }
 
     const nodes = [option('System default', '')];
 
     for (const group of sorted) {
-        const heading = document.createElement('div');
-        heading.className = 'tts-group';
-        heading.setAttribute('role', 'presentation');
+        const heading = document.createElement('h6');
+        heading.className = 'dropdown-header';
         heading.textContent = group.label;
         nodes.push(heading);
 
@@ -62,15 +62,6 @@ function fillVoices(menu, voices, onPick) {
     }
 
     menu.replaceChildren(...nodes);
-
-    menu.querySelectorAll('.tts-option').forEach((opt) => {
-        opt.addEventListener('click', () => {
-            saveVoiceURI(opt.dataset.uri);
-            menu.querySelectorAll('.tts-option').forEach((o) => o.classList.remove('selected'));
-            opt.classList.add('selected');
-            onPick(opt.textContent);
-        });
-    });
 }
 
 export const ttsPanel = {
@@ -82,57 +73,56 @@ export const ttsPanel = {
         return `
             <h2>Text to speech</h2>
             <p class="settings-help">Voice used by the "Read aloud" button in the toolbar.</p>
-            <div class="tts-dropdown">
-                <button type="button" class="tts-dropdown-btn" aria-label="TTS voice" aria-haspopup="true" aria-expanded="false">
+            <div class="dropdown tts-dropdown">
+                <button type="button" class="btn dropdown-toggle tts-dropdown-btn"
+                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="TTS voice">
                     <span data-voice-label>System default</span>
-                    <img src="assets/CaretDown.png" alt="">
                 </button>
-                <div class="tts-menu" data-voice-menu></div>
+                <div class="dropdown-menu tts-menu" data-voice-menu></div>
             </div>`;
     },
 
-        /** @param {HTMLElement} root  el <section> de esta sección */
+    /** @param {HTMLElement} root  el <section> de esta sección */
     init(root) {
-        const dropdown = root.querySelector('.tts-dropdown');
-        const btn = dropdown.querySelector('.tts-dropdown-btn');
-        const menu = dropdown.querySelector('[data-voice-menu]');
-        const label = dropdown.querySelector('[data-voice-label]');
+        const btn = root.querySelector('.tts-dropdown-btn');
+        const menu = root.querySelector('[data-voice-menu]');
+        const label = root.querySelector('[data-voice-label]');
+        const dropdown = () => window.bootstrap.Dropdown.getOrCreateInstance(btn);
 
-        const isOpen = () => dropdown.classList.contains('open');
-        function setOpen(open) {
-            dropdown.classList.toggle('open', open);
-            btn.setAttribute('aria-expanded', String(open));
-        }
-
-        btn.addEventListener('click', () => setOpen(!isOpen()));
-
-        // Pulsar en otra parte de la sección lo cierra
-        root.addEventListener('click', (e) => {
-            if (!(e.target instanceof Element && e.target.closest('.tts-dropdown'))) setOpen(false);
+        // Elegir una voz (un solo listener para todas las opciones)
+        menu.addEventListener('click', (e) => {
+            const opt = e.target instanceof Element ? e.target.closest('.dropdown-item') : null;
+            if (!opt) return;
+            saveVoiceURI(opt.dataset.uri);
+            menu.querySelectorAll('.dropdown-item').forEach((o) => {
+                o.classList.remove('active');
+                o.removeAttribute('aria-current');
+            });
+            opt.classList.add('active');
+            opt.setAttribute('aria-current', 'true');
+            label.textContent = opt.textContent;
+            btn.focus(); // Bootstrap ya cierra el menú al elegir
         });
 
-        // Escape cierra primero el desplegable (y no todo el popup)
+        // Escape cierra solo el desplegable y no todo el modal. Con stopPropagation el evento
+        // no llega al modal, así que hay que cerrar el menú a mano.
         root.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isOpen()) {
+            if (e.key === 'Escape' && btn.classList.contains('show')) {
                 e.stopPropagation();
-                setOpen(false);
+                dropdown().hide();
                 btn.focus();
             }
         });
 
         const refresh = (voices = getVoices()) => {
-            fillVoices(menu, voices, (text) => {
-                label.textContent = text;
-                setOpen(false);
-                btn.focus();
-            });
-            label.textContent = menu.querySelector('.tts-option.selected')?.textContent || t('System default');
+            fillVoices(menu, voices);
+            label.textContent = menu.querySelector('.dropdown-item.active')?.textContent || t('System default');
         };
 
         // Las voces cargan de forma asíncrona: se rellena ahora y cada vez que cambie la lista
         onVoicesChanged(refresh);
         onLanguageChange(() => refresh());
 
-        return { reset: () => setOpen(false) };
+        return { reset: () => dropdown().hide() };
     },
 };

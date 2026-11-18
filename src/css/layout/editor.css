@@ -13,6 +13,10 @@ main {
 
 main > h1 {
     margin-top: 0;
+    margin-bottom: 0.67em;   /* el margen por defecto del navegador; Bootstrap lo deja en .5rem */
+    font-size: 2em;          /* Bootstrap lo hace variable según el ancho de la ventana */
+    font-weight: bold;       /* Bootstrap lo baja a 500 */
+    line-height: normal;     /* Bootstrap lo pone en 1.2 */
     color: var(--accent-color);
     transition: color 0.3s ease;
 }

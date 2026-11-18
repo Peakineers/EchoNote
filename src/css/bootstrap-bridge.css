@@ -1,0 +1,25 @@
+/* Hace que Bootstrap use las variables de tus temas (incluidos los personalizados) */
+:root {
+    --bs-body-bg: var(--background-color);
+    --bs-body-color: var(--text-sidebar-color);
+    --bs-primary: var(--accent-color);
+    --bs-border-color: var(--sidebar-searchbar-color);
+}
+
+.settings-menu {
+    --bs-modal-bg: var(--sidebar-secondary-color);
+    --bs-modal-color: var(--text-sidebar-color);
+    --bs-modal-border-width: 0;
+    --bs-modal-border-radius: 16px;
+}
+
+.settings-menu .nav-pills {
+    --bs-nav-link-color: var(--text-sidebar-color);
+    --bs-nav-link-hover-color: var(--text-sidebar-color);
+    --bs-nav-pills-link-active-bg: var(--sidebar-folder-color);
+    --bs-nav-pills-link-active-color: var(--text-sidebar-color);
+}
+
+.settings-menu .nav-link:hover {
+    background-color: var(--sidebar-searchbar-color);
+}

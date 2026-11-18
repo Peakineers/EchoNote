@@ -48,9 +48,10 @@
 }
 
 .search-bar input {
-    background-color: var(--sidebar-searchbar-color);
-    width: 90%;
+    flex: 1;                 /* ocupa el espacio entre los dos botones */
+    min-width: 0;
     height: 36px;
+    background-color: var(--sidebar-searchbar-color);
     border: none;
     color: var(--text-main-color);
     padding: 0 10px;
@@ -65,30 +66,32 @@
     color: var(--text-sidebar-color);
 }
 
-.search-bar .search {
+.search-bar .search,
+.search-bar .mic {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    padding: 0;
     background-color: var(--sidebar-searchbar-color);
     border-radius: 0;
-    padding-top: 4px;
-    padding-left: 8px;
+    overflow: hidden;
+}
+
+.search-bar .search {
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
-    overflow: hidden;
 }
 
 .search-bar .mic {
-    background-color: var(--sidebar-searchbar-color);
-    border-radius: 0;
-    padding-top: 6px;
-    padding-left: 15px;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
-    overflow: hidden;
 }
 
 .mic img {
-    margin-right: 14px;
+    margin: 0;
 }
-
 /* ===== Sidebar buttons ===== */
 .sidebar-btns {
     background-color: var(--sidebar-secondary-color);
@@ -118,8 +121,6 @@
     height: 20px;
     width: 20px;
 }
-
-
 
 .add-folder-btn img {
     height: 25px;
@@ -216,8 +217,12 @@
 
 /* ===== Plus button ===== */
 .plus {
-    margin: auto;
-    margin-top: 8px;
+    align-self: center;      /* centrado horizontal */
+    margin: 8px 0 auto;      /* 8px arriba; el espacio sobrante abajo empuja ajustes al fondo */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     background-color: var(--sidebar-secondary-color);
     border-radius: 20px;
     height: 30px;
@@ -227,7 +232,7 @@
 }
 
 .plus img {
-    margin-top: 3px;
+    margin: 0;               /* antes tenía margin-top: 3px, que lo desplazaba hacia abajo */
     height: 14px;
     width: 14px;
 }
@@ -250,5 +255,3 @@
     mask: url('../../assets/settings.png') center / 23px 23px no-repeat;
     transition: background-color 0.3s ease;
 }
-
-

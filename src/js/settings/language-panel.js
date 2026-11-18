@@ -25,8 +25,9 @@ export const languagePanel = {
 
         list.replaceChildren(...options.map(([value, label]) => {
             const row = document.createElement('label');
-            row.className = 'settings-option';
+            row.className = 'form-check settings-option d-flex align-items-center gap-2 mb-0 ps-2';
             const input = document.createElement('input');
+            input.className = 'form-check-input m-0 float-none flex-shrink-0';
             input.type = 'radio';
             input.name = 'language';
             input.value = value;
