@@ -1,0 +1,27 @@
+/* src/css/settings/about-panel.css
+   Sección "About". Solo tipografía y espaciado. */
+
+.settings-about-name {
+    margin: 0 0 4px;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.settings-about-list {
+    margin: 16px 0 0;
+}
+
+.settings-about-list dt {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+}
+
+.settings-about-list dd {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}

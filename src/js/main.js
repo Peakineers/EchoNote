@@ -7,6 +7,7 @@ import { initTTS } from './voice/tts.js';
 import { initSpeech } from './voice/speech-to-text.js';
 import { initSidebarResize } from './layout/sidebar-resize.js';
 import { initSidebarToggle } from './layout/sidebar-toggle.js';
+import { initFolderToggle } from './layout/folder-toggle.js';
 import { initI18n } from './i18n/index.js';
 
 // =============== DOM References =============== //
@@ -189,4 +190,5 @@ initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
 });
+initFolderToggle();
 initI18n();
