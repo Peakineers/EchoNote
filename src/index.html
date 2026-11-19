@@ -119,50 +119,51 @@
             <div class="toolitems">
                 <!--------------------------------------------------Font Selector-------------------------------------------------->
                 <div class="font-dropdown-container">
-                    <button type="button" class="font-type-btn" id="font-type-btn" aria-label="Font" data-tooltip="Font">
+                    <button type="button" class="font-type-btn" id="font-type-btn" aria-label="Font" data-tooltip="Font"
+                            data-bs-toggle="dropdown" data-bs-offset="0,6" aria-expanded="false">
                         <span>Mate</span>
                         <img src="assets/CaretDown.png" alt="">
                     </button>
 
-                    <div class="font-menu" id="font-menu">
-                        <button type="button" class="font-option" style="font-family: 'Arial', sans-serif;">Arial</button>
-                        <button type="button" class="font-option" style="font-family: 'Mate', serif;">Mate</button>
-                        <button type="button" class="font-option" style="font-family: 'Times New Roman', serif;">Times New Roman</button>
-                        <button type="button" class="font-option" style="font-family: 'Courier New', monospace;">Courier New</button>
-                        <button type="button" class="font-option" style="font-family: 'Georgia', serif;">Georgia</button>
-                        <button type="button" class="font-option" style="font-family: 'Verdana', sans-serif;">Verdana</button>
-                        <button type="button" class="font-option" style="font-family: 'Trebuchet MS', sans-serif;">Trebuchet MS</button>
-                        <button type="button" class="font-option" style="font-family: 'Snap ITC', sans-serif;">Snap ITC</button>
-                        <button type="button" class="font-option" style="font-family: 'Comic Sans MS', sans-serif;">Comic Sans</button>
-                        <button type="button" class="font-option" style="font-family: 'Papyrus', sans-serif;">Papyrus</button>
-                        <button type="button" class="font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
+                    <div class="dropdown-menu font-menu" id="font-menu">
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Arial', sans-serif;">Arial</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Mate', serif;">Mate</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Times New Roman', serif;">Times New Roman</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Courier New', monospace;">Courier New</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Georgia', serif;">Georgia</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Verdana', sans-serif;">Verdana</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Trebuchet MS', sans-serif;">Trebuchet MS</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Snap ITC', sans-serif;">Snap ITC</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Comic Sans MS', sans-serif;">Comic Sans</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'Papyrus', sans-serif;">Papyrus</button>
+                        <button type="button" class="dropdown-item font-option" style="font-family: 'WingDings', sans-serif;">WingDings</button>
                     </div>
                 </div>
 
-               <!--------------------------------------------------Font Size-------------------------------------------------->
+                <!--------------------------------------------------Font Size-------------------------------------------------->
                 <div class="font-dropdown-container">
                     <div class="font-size-box">
                         <input type="text" inputmode="numeric" maxlength="3" id="font-size-input" value="11" aria-label="Font size" data-tooltip="Font size">
-                        <button type="button" class="font-size-btn" id="font-size-btn" aria-label="Font size options" data-tooltip="Font size options">
+                        <button type="button" class="font-size-btn" id="font-size-btn" aria-label="Font size options" data-tooltip="Font size options"
+                                data-bs-toggle="dropdown" data-bs-reference="parent" data-bs-offset="0,6" aria-expanded="false">
                             <img src="assets/CaretDown.png" alt="">
                         </button>
-                    </div>
 
-                    <div class="font-menu font-size-menu" id="font-size-menu">
-                        <button type="button" class="font-option size-option" data-size="8">8</button>
-                        <button type="button" class="font-option size-option" data-size="9">9</button>
-                        <button type="button" class="font-option size-option" data-size="10">10</button>
-                        <button type="button" class="font-option size-option" data-size="11">11</button>
-                        <button type="button" class="font-option size-option" data-size="12">12</button>
-                        <button type="button" class="font-option size-option" data-size="14">14</button>
-                        <button type="button" class="font-option size-option" data-size="16">16</button>
-                        <button type="button" class="font-option size-option" data-size="18">18</button>
-                        <button type="button" class="font-option size-option" data-size="24">24</button>
-                        <button type="button" class="font-option size-option" data-size="32">32</button>
-                        <button type="button" class="font-option size-option" data-size="48">48</button>
+                        <div class="dropdown-menu font-menu font-size-menu" id="font-size-menu">
+                            <button type="button" class="dropdown-item font-option size-option" data-size="8">8</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="9">9</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="10">10</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="11">11</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="12">12</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="14">14</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="16">16</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="18">18</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="24">24</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="32">32</button>
+                            <button type="button" class="dropdown-item font-option size-option" data-size="48">48</button>
+                        </div>
                     </div>
                 </div>
-
             </div>
 
             <div class="toolitems">

@@ -218,7 +218,7 @@
 /* ===== Plus button ===== */
 .plus {
     align-self: center;      /* centrado horizontal */
-    margin: 8px 0 auto;      /* 8px arriba; el espacio sobrante abajo empuja ajustes al fondo */
+    margin: 8px 0 0;      /* 8px arriba; el espacio sobrante abajo empuja ajustes al fondo */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -240,6 +240,7 @@
 /* ===== Icono de ajustes: toma el color del texto de la sidebar en cada tema ===== */
 .settings {
     position: relative;
+    margin-top: auto;
 }
 
 .settings img {
