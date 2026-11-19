@@ -1,67 +1,79 @@
 // src/js/settings/tts-panel.js
 // Sección "Text to speech": elegir la voz que usa el botón "Read aloud" de la barra.
-// El desplegable es un dropdown de Bootstrap (bootstrap.bundle.min.js, cargado en index.html).
+// La voz elegida se guarda con saveVoiceURI() (tts.js la lee al hablar).
 
 import { ttsSupported, getVoices, onVoicesChanged, loadVoiceURI, saveVoiceURI } from '../voice/tts.js';
-import { t, getLanguage, onLanguageChange } from '../i18n/index.js';
+import { getLanguage, onLanguageChange } from '../i18n/index.js';
+
+// true: oculta las voces de Google (las "online"). false: las muestra sin el prefijo "Google".
+const HIDE_GOOGLE = false;
 
 function langLabel(tag) {
     try {
-        return new Intl.DisplayNames([getLanguage()], { type: 'language', languageDisplay: 'standard' }).of(tag) || tag;
+        return new Intl.DisplayNames([getLanguage()], { type: 'language'}).of(tag) || tag;
     } catch {
         return tag;
     }
 }
 
-// Rellena el menú con todas las voces disponibles, agrupadas por idioma
-// (primero los idiomas del navegador). Los nombres se insertan como texto, nunca como HTML.
-function fillVoices(menu, voices) {
-    const mine = navigator.language.split('-')[0].toLowerCase();
+// "Microsoft David - English (United States)" -> "David";  "Google UK English Male" -> "UK English Male"
+function cleanName(name) {
+    const clean = name
+        .replace(/^(Microsoft|Google)\s+/i, '')
+        .replace(/\s+-\s+.*$/, '')
+        .trim();
+    return clean.charAt(0).toLocaleUpperCase() + clean.slice(1);
+}
+
+// Rellena la lista: "System default" arriba y después todas las voces en una sola lista,
+// ordenadas por idioma y luego por nombre. Cada opción es un radio button (.settings-option).
+function fillVoices(list, voices) {
     const saved = loadVoiceURI();
-    // Si la voz guardada ya no existe (o aún no ha cargado), se marca la del sistema
-    const selectedUri = voices.some((v) => v.voiceURI === saved) ? saved : '';
 
-    const groups = new Map();
-    for (const voice of voices) {
-        const tag = voice.lang.replace('_', '-');
-        const label = langLabel(tag);
-        if (!groups.has(label)) {
-            groups.set(label, { label, mine: tag.toLowerCase().startsWith(mine), voices: [] });
-        }
-        groups.get(label).voices.push(voice);
+    const visible = HIDE_GOOGLE ? voices.filter((v) => !/^google/i.test(v.name)) : voices;
+
+    // Si la voz guardada ya no existe (o está oculta), se marca la del sistema
+    const selectedUri = visible.some((v) => v.voiceURI === saved) ? saved : '';
+    function langLabel(tag) {
+    let label;
+    try {
+        label = new Intl.DisplayNames([getLanguage()], { type: 'language' }).of(tag) || tag;
+    } catch {
+        label = tag;
     }
-
-    const sorted = [...groups.values()].sort(
-        (a, b) => Number(b.mine) - Number(a.mine) || a.label.localeCompare(b.label)
-    );
-
+    return label.charAt(0).toLocaleUpperCase(getLanguage()) + label.slice(1);
+}
+    const items = visible
+        .map((voice) => {
+            const lang = langLabel(voice.lang.replace('_', '-'));
+            const name = cleanName(voice.name);
+            return {
+                uri: voice.voiceURI,
+                lang,
+                name,
+                text: `${lang} — ${name}`,
+            };
+        })
+        .sort((a, b) => a.lang.localeCompare(b.lang, getLanguage()) || a.name.localeCompare(b.name, getLanguage()))
     function option(text, uri) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dropdown-item' + (uri === selectedUri ? ' active' : '');
-        btn.dataset.uri = uri;
-        btn.textContent = text;
-        if (uri === selectedUri) btn.setAttribute('aria-current', 'true');
-        return btn;
+        const row = document.createElement('label');
+        row.className = 'form-check settings-option d-flex align-items-center gap-2 mb-0 ps-2';
+        const input = document.createElement('input');
+        input.className = 'form-check-input m-0 float-none flex-shrink-0';
+        input.type = 'radio';
+        input.name = 'tts-voice';
+        input.value = uri;
+        input.checked = uri === selectedUri;
+        const textSpan = document.createElement('span');
+        textSpan.textContent = text;
+        row.append(input, textSpan);
+        return row;
     }
 
-    const nodes = [option('System default', '')];
-
-    for (const group of sorted) {
-        const heading = document.createElement('h6');
-        heading.className = 'dropdown-header';
-        heading.textContent = group.label;
-        nodes.push(heading);
-
-        group.voices
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .forEach((voice) => {
-                const text = voice.localService ? voice.name : `${voice.name} · online`;
-                nodes.push(option(text, voice.voiceURI));
-            });
-    }
-
-    menu.replaceChildren(...nodes);
+    list.replaceChildren(
+        option('System default', ''),
+        ...items.map((item) => option(item.text, item.uri))
+    );
 }
 
 export const ttsPanel = {
@@ -73,56 +85,29 @@ export const ttsPanel = {
         return `
             <h2>Text to speech</h2>
             <p class="settings-help">Voice used by the "Read aloud" button in the toolbar.</p>
-            <div class="dropdown tts-dropdown">
-                <button type="button" class="btn dropdown-toggle tts-dropdown-btn"
-                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="TTS voice">
-                    <span data-voice-label>System default</span>
-                </button>
-                <div class="dropdown-menu tts-menu" data-voice-menu></div>
-            </div>`;
+            <div role="group" aria-label="Text to speech" data-list></div>`;
     },
 
     /** @param {HTMLElement} root  el <section> de esta sección */
     init(root) {
-        const btn = root.querySelector('.tts-dropdown-btn');
-        const menu = root.querySelector('[data-voice-menu]');
-        const label = root.querySelector('[data-voice-label]');
-        const dropdown = () => window.bootstrap.Dropdown.getOrCreateInstance(btn);
-
-        // Elegir una voz (un solo listener para todas las opciones)
-        menu.addEventListener('click', (e) => {
-            const opt = e.target instanceof Element ? e.target.closest('.dropdown-item') : null;
-            if (!opt) return;
-            saveVoiceURI(opt.dataset.uri);
-            menu.querySelectorAll('.dropdown-item').forEach((o) => {
-                o.classList.remove('active');
-                o.removeAttribute('aria-current');
-            });
-            opt.classList.add('active');
-            opt.setAttribute('aria-current', 'true');
-            label.textContent = opt.textContent;
-            btn.focus(); // Bootstrap ya cierra el menú al elegir
-        });
-
-        // Escape cierra solo el desplegable y no todo el modal. Con stopPropagation el evento
-        // no llega al modal, así que hay que cerrar el menú a mano.
-        root.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && btn.classList.contains('show')) {
-                e.stopPropagation();
-                dropdown().hide();
-                btn.focus();
-            }
-        });
+        const list = root.querySelector('[data-list]');
 
         const refresh = (voices = getVoices()) => {
-            fillVoices(menu, voices);
-            label.textContent = menu.querySelector('.dropdown-item.active')?.textContent || t('System default');
+            fillVoices(list, voices);
         };
 
         // Las voces cargan de forma asíncrona: se rellena ahora y cada vez que cambie la lista
         onVoicesChanged(refresh);
         onLanguageChange(() => refresh());
 
-        return { reset: () => dropdown().hide() };
+        root.addEventListener('change', (e) => {
+            if (e.target instanceof HTMLInputElement && e.target.name === 'tts-voice') {
+                saveVoiceURI(e.target.value);
+            }
+        });
+
+        refresh();
+
+        return { reset: () => {} };
     },
 };

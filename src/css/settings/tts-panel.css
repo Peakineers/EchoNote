@@ -1,63 +1,9 @@
 /* src/css/settings/tts-panel.css
-   Solo lo que Bootstrap no da: ancho, colores del tema y límite de altura. */
+   Cabeceras de idioma de la lista de voces. Las opciones reutilizan .settings-option. */
 
-.tts-dropdown {
-    width: 260px;
-    max-width: 100%;
-}
-
-.tts-dropdown-btn {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background-color: var(--sidebar-searchbar-color);
-    color: var(--text-sidebar-color);
-    text-align: left;
-}
-
-/* El texto largo se recorta con puntos suspensivos y la flecha de Bootstrap queda a la derecha */
-.tts-dropdown-btn span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.tts-dropdown-btn:hover,
-.tts-dropdown-btn.show,
-.tts-dropdown-btn:first-child:active {
-    background-color: var(--sidebar-searchbar-color);
-    color: var(--text-sidebar-color);
-}
-
-.tts-dropdown-btn:focus-visible {
-    outline: 2px solid #4d9fff;
-    outline-offset: 1px;
-}
-
-/* ----- Menú: colores de tu tema ----- */
-.tts-menu {
-    --bs-dropdown-min-width: 100%;
-    --bs-dropdown-bg: var(--sidebar-folder-color);
-    --bs-dropdown-color: var(--text-sidebar-color);
-    --bs-dropdown-border-color: var(--sidebar-searchbar-color);
-    --bs-dropdown-link-color: var(--text-sidebar-color);
-    --bs-dropdown-link-hover-bg: var(--sidebar-searchbar-color);
-    --bs-dropdown-link-hover-color: var(--text-sidebar-color);
-    --bs-dropdown-link-active-bg: var(--sidebar-secondary-color);
-    --bs-dropdown-link-active-color: var(--text-sidebar-color);
-    --bs-dropdown-header-color: var(--text-sidebar-color);
-    width: 100%;
-    max-height: 320px;
-    overflow-y: auto;
-}
-
-/* Cabecera de cada idioma */
-.tts-menu .dropdown-header {
+.tts-group {
+    margin: 18px 0 6px;
+    padding-left: 8px;
     font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -65,17 +11,7 @@
     opacity: 0.7;
 }
 
-/* Opción elegida: negrita, para que no dependa solo del color */
-.tts-menu .dropdown-item {
-    font-size: 15px;
-    white-space: normal;
-}
-
-.tts-menu .dropdown-item.active {
-    font-weight: bold;
-}
-
-.tts-menu .dropdown-item:focus-visible {
-    outline: 2px solid #4d9fff;
-    outline-offset: -2px;
+/* Primera cabecera: un poco menos de margen, justo bajo "System default" */
+[data-list] .settings-option:first-child + .tts-group {
+    margin-top: 14px;
 }
