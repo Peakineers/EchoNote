@@ -6,8 +6,9 @@ const { Modal } = window.bootstrap; // viene de bootstrap.bundle.min.js (index.h
 import { themePanel } from './theme-panel.js';
 import { ttsPanel } from './tts-panel.js';
 import { languagePanel } from './language-panel.js';
+import { aboutPanel } from './about-panel.js';
 
-const PANELS = [themePanel, languagePanel, ttsPanel];
+const PANELS = [themePanel, languagePanel, ttsPanel, aboutPanel];
 
 /**
  * @param {Object} opts

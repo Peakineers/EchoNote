@@ -92,4 +92,13 @@ export default {
     'Voice used by the "Read aloud" button in the toolbar.': 'Voz que usa el botón «Leer en voz alta» de la barra.',
     'TTS voice': 'Voz de lectura',
     'System default': 'Predeterminada del sistema',
+
+    // Ajustes > Acerca de
+    'About': 'Acerca de',
+    'A note-taking app with text formatting, voice dictation and read aloud.': 'Una app de notas con formato de texto, dictado por voz y lectura en voz alta.',
+    'Version': 'Versión',
+    'Dictation': 'Dictado',
+    "Uses your browser's speech recognition when available. Otherwise, a Whisper model runs locally on your device.": 'Usa el reconocimiento de voz del navegador cuando está disponible. Si no, un modelo Whisper se ejecuta en local en tu dispositivo.',
+    'Privacy': 'Privacidad',
+    'Your settings are stored in this browser.': 'Tus ajustes se guardan en este navegador.',
 };
