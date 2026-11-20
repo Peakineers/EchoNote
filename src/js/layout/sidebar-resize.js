@@ -151,4 +151,12 @@ export function initSidebarResize({ sidebar, min = 180, max = 520 }) {
 
     window.addEventListener('resize', refreshMin);
     document.addEventListener('sidebar-toggle', refreshMin); // lo lanza sidebar-toggle.js
+
+
+    // Al cambiar la fuente de la interfaz el logo cambia de ancho: se vuelve a medir
+    document.addEventListener('ui-font-change', () => {
+        refreshMin();
+        // La fuente nueva puede tardar en cargar: se mide otra vez cuando esté lista
+        requestAnimationFrame(() => document.fonts?.ready.then(refreshMin));
+    });
 }

@@ -1,0 +1,27 @@
+/* src/css/settings/font-panel.css
+   Fuentes de la interfaz. --font-<id> son las familias; data-ui-font en <html> elige cuál usa --ui-font. */
+
+:root {
+    --font-system: sans-serif;
+    --font-mate: 'Mate', serif;
+    --font-atkinson: 'Atkinson Hyperlegible', sans-serif;
+    --font-arial: Arial, sans-serif;
+    --font-verdana: Verdana, sans-serif;
+    --font-trebuchet: 'Trebuchet MS', sans-serif;
+    --font-georgia: Georgia, serif;
+    --font-times: 'Times New Roman', serif;
+    --font-courier: 'Courier New', monospace;
+    --font-comic: 'Comic Sans MS', 'Comic Sans', sans-serif;
+
+    --ui-font: var(--font-system);
+}
+
+:root[data-ui-font="mate"]      { --ui-font: var(--font-mate); }
+:root[data-ui-font="atkinson"]  { --ui-font: var(--font-atkinson); }
+:root[data-ui-font="arial"]     { --ui-font: var(--font-arial); }
+:root[data-ui-font="verdana"]   { --ui-font: var(--font-verdana); }
+:root[data-ui-font="trebuchet"] { --ui-font: var(--font-trebuchet); }
+:root[data-ui-font="georgia"]   { --ui-font: var(--font-georgia); }
+:root[data-ui-font="times"]     { --ui-font: var(--font-times); }
+:root[data-ui-font="courier"]   { --ui-font: var(--font-courier); }
+:root[data-ui-font="comic"]     { --ui-font: var(--font-comic); }

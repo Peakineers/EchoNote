@@ -11,6 +11,8 @@
     <script>
         try {
             const t = localStorage.getItem('echonotes-theme');
+            const f = localStorage.getItem('echonotes-ui-font');
+            if (f && f !== 'system') document.documentElement.dataset.uiFont = f;
             if (t && t !== 'system') {
                 const root = document.documentElement;
                 const custom = t === 'custom' || t.startsWith('custom:');
@@ -227,7 +229,7 @@
         </div>
 
         <!--------------------------------------------------Main text-------------------------------------------------->
-        <div class="main-text" id="main-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content"></div>
+        <div class="main-text" id="main-text" spellcheck="false" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content"></div>
     </main>
 </body>
 </html>

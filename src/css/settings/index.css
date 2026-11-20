@@ -3,5 +3,6 @@
    Las rutas de @import son relativas a este archivo. */
 @import url('popup.css');
 @import url('theme-panel.css');
+@import url('font-panel.css');
 @import url('tts-panel.css');
 @import url('about-panel.css');
