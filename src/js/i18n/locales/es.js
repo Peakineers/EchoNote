@@ -101,4 +101,8 @@ export default {
     "Uses your browser's speech recognition when available. Otherwise, a Whisper model runs locally on your device.": 'Usa el reconocimiento de voz del navegador cuando está disponible. Si no, un modelo Whisper se ejecuta en local en tu dispositivo.',
     'Privacy': 'Privacidad',
     'Your settings are stored in this browser.': 'Tus ajustes se guardan en este navegador.',
+
+        // Ajustes > Fuente
+    'Interface font': 'Fuente de la interfaz',
+    'Font used by the interface. The text of your notes is not affected.': 'Fuente que usa la interfaz. El texto de tus notas no cambia.',
 };

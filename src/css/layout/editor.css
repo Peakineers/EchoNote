@@ -19,6 +19,7 @@ main > h1 {
     line-height: normal;     /* Bootstrap lo pone en 1.2 */
     color: var(--accent-color);
     transition: color 0.3s ease;
+    font-family: sans-serif;
 }
 
 main > h1:focus{
