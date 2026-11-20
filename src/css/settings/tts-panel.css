@@ -1,9 +1,100 @@
 /* src/css/settings/tts-panel.css
+<<<<<<< HEAD
    Cabeceras de idioma de la lista de voces. Las opciones reutilizan .settings-option. */
 
 .tts-group {
     margin: 18px 0 6px;
     padding-left: 8px;
+=======
+   Sección "Text to speech": desplegable de voces.
+   Tiene sus propias clases (.tts-*), así que no depende de toolbar.css. */
+
+.tts-dropdown {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+}
+
+/* ----- Botón que abre el desplegable ----- */
+.tts-dropdown-btn {
+    width: 100%;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    background-color: var(--sidebar-searchbar-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    text-align: left;
+}
+
+.tts-dropdown-btn:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.tts-dropdown-btn span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tts-dropdown-btn img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+}
+
+/* La flecha gira al abrir */
+.tts-dropdown.open .tts-dropdown-btn img {
+    transform: rotate(180deg);
+}
+
+/* ----- Lista de voces (se abre hacia abajo) ----- */
+.tts-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 5px;
+    box-sizing: border-box;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    border: 1px solid var(--sidebar-searchbar-color);
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+
+    /* Oculto por defecto */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.tts-dropdown.open .tts-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tts-dropdown-btn img,
+    .tts-menu {
+        transition: none;
+    }
+}
+
+/* Cabecera de cada idioma dentro de la lista */
+.tts-group {
+    padding: 10px 10px 4px;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -11,7 +102,37 @@
     opacity: 0.7;
 }
 
+<<<<<<< HEAD
 /* Primera cabecera: un poco menos de margen, justo bajo "System default" */
 [data-list] .settings-option:first-child + .tts-group {
     margin-top: 14px;
+=======
+/* ----- Opciones ----- */
+.tts-option {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    transition: background-color 0.2s ease;
+}
+
+.tts-option.selected {
+    background-color: var(--sidebar-secondary-color);
+    font-weight: bold;
+}
+
+.tts-option:hover {
+    background-color: var(--sidebar-searchbar-color);
+    filter: none;
+}
+
+.tts-option:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: -2px;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 }

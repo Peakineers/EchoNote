@@ -1,9 +1,20 @@
 /* src/css/settings/theme-panel.css
+<<<<<<< HEAD
    Sección "Theme" (y radios de "Language"). Bootstrap aporta la estructura de botones y radios;
    aquí solo se le dan los colores de tu tema y se conserva el diseño de los radios. */
 
 /* ===== Filas de radio ===== */
 .settings-option {
+=======
+   Sección "Theme": lista de temas (radios), editor de temas personalizados y botones. */
+
+/* ===== Opciones de tema (radios) ===== */
+.settings-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     min-height: 40px;
     border-radius: 8px;
     cursor: pointer;
@@ -24,6 +35,7 @@
     outline-offset: 1px;
 }
 
+<<<<<<< HEAD
 /* Radio: anillo + punto. El estado "elegido" se ve por la forma (punto relleno),
    no solo por el color. */
 .settings-menu .form-check-input {
@@ -31,10 +43,27 @@
     height: 20px;
     background-color: transparent;
     border: 2px solid color-mix(in srgb, var(--text-sidebar-color) 60%, transparent);
+=======
+/* Radios personalizados: anillo + punto que crece al elegirlo.
+   El estado "elegido" se ve por la forma (punto relleno) y no solo por el color. */
+.settings-option input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2px solid color-mix(in srgb, var(--text-sidebar-color) 60%, transparent);
+    border-radius: 50%;
+    background: transparent;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     cursor: pointer;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+<<<<<<< HEAD
 .settings-menu .form-check-input:focus {
     border-color: var(--text-sidebar-color);
     box-shadow: none; /* el foco se dibuja en la fila (:has de arriba) */
@@ -47,17 +76,45 @@
 .settings-menu .form-check-input:checked {
     background-color: transparent;
     background-image: radial-gradient(circle, var(--text-sidebar-color) 0 5px, transparent 5.5px);
+=======
+.settings-option input[type="radio"]::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--text-sidebar-color);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.settings-option:hover input[type="radio"] {
+    border-color: var(--text-sidebar-color);
+}
+
+.settings-option input[type="radio"]:checked {
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     border-color: var(--text-sidebar-color);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 45%, transparent);
 }
 
+<<<<<<< HEAD
 @media (prefers-reduced-motion: reduce) {
     .settings-option,
     .settings-menu .form-check-input {
+=======
+.settings-option input[type="radio"]:checked::after {
+    transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-option input[type="radio"],
+    .settings-option input[type="radio"]::after {
+>>>>>>> c726006f31efb59036203943438a88438ae58827
         transition: none;
     }
 }
 
+<<<<<<< HEAD
 /* ===== Botones (Bootstrap .btn-secondary con los colores del tema) ===== */
 .settings-menu .btn-secondary {
     --bs-btn-padding-x: 8px;
@@ -86,10 +143,38 @@
 
 /* Confirmación de borrado: cambia el texto y el borde, no solo el color */
 .settings-menu .btn.confirming {
+=======
+/* ===== Botones de la sección ===== */
+.settings-menu .settings-link {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    text-align: left;
+}
+
+.settings-menu .settings-link:focus-visible,
+.settings-color input:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+.settings-menu .settings-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Confirmación de borrado: cambia el texto y el borde, no solo el color */
+.settings-menu .settings-link.confirming {
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     outline: 2px solid var(--text-sidebar-color);
     font-weight: bold;
 }
 
+<<<<<<< HEAD
 /* Botón Edit / Close de cada tema personalizado */
 .settings-menu .settings-edit {
     --bs-btn-padding-x: 10px;
@@ -104,6 +189,16 @@
 .settings-menu .settings-edit[aria-expanded="true"] {
     outline: 2px solid var(--text-sidebar-color);
     font-weight: bold;
+=======
+.settings-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.settings-actions .settings-link {
+    flex: 1;
+    text-align: center;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 }
 
 /* ===== Editor del tema personalizado ===== */
@@ -133,8 +228,12 @@
     font: inherit;
 }
 
+<<<<<<< HEAD
 .settings-name:focus-visible,
 .settings-color input:focus-visible {
+=======
+.settings-name:focus-visible {
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     outline: 2px solid #4d9fff;
     outline-offset: 1px;
 }
@@ -189,4 +288,30 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+<<<<<<< HEAD
+=======
+}
+
+.settings-menu .settings-edit {
+    flex: none;
+    min-width: 52px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+    color: var(--text-sidebar-color);
+    font: inherit;
+    font-size: 0.8rem;
+}
+
+.settings-menu .settings-edit:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Editor abierto: el botón cambia de texto ("Close") y se subraya, no solo de color */
+.settings-menu .settings-edit[aria-expanded="true"] {
+    outline: 2px solid var(--text-sidebar-color);
+    font-weight: bold;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 }

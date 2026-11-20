@@ -10,6 +10,10 @@
 @import url('settings/index.css');
 @import url('components/speech-to-text.css');
 @import url('layout/sidebar-resize.css');
+<<<<<<< HEAD
 @import url('layout/folder-tree.css');
 @import url('bootstrap-bridge.css');
 
+=======
+@import url('layout/folder-tree.css');
+>>>>>>> c726006f31efb59036203943438a88438ae58827

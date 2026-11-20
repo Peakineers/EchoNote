@@ -240,13 +240,31 @@
 /* ===== Icono de ajustes: toma el color del texto de la sidebar en cada tema ===== */
 .settings {
     position: relative;
+<<<<<<< HEAD
     margin-top: auto;
+=======
 }
 
 .settings img {
     visibility: hidden; /* conserva el tamaño, pero se ve la versión coloreada */
 }
 
+.settings::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--text-sidebar-color);
+    -webkit-mask: url('../../assets/settings.png') center / 23px 23px no-repeat;
+    mask: url('../../assets/settings.png') center / 23px 23px no-repeat;
+    transition: background-color 0.3s ease;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
+}
+
+.settings img {
+    visibility: hidden; /* conserva el tamaño, pero se ve la versión coloreada */
+}
+
+<<<<<<< HEAD
 .settings::before {
     content: "";
     position: absolute;
@@ -271,3 +289,5 @@
         animation: none;
     }
 }
+=======
+>>>>>>> c726006f31efb59036203943438a88438ae58827

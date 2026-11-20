@@ -100,8 +100,13 @@ export function initColorPicker({
     themeEl.append(row);
   }
   STANDARD.forEach((c) => picker.querySelector("[data-standard]").append(swatch(c)));
+<<<<<<< HEAD
   GRADIENTS.forEach((g, i) => gradMenu.append(swatch(g, `Gradient ${i + 1}`)));
 
+=======
+  swatch(g, "Gradient")
+  
+>>>>>>> c726006f31efb59036203943438a88438ae58827
   // Recordar la selección del editor (los clics en el menú no deben perderla)
   let savedRange = null;
   document.addEventListener("selectionchange", () => {

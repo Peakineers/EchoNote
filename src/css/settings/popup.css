@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* Solo lo que Bootstrap no da: tamaño, columnas y detalles de los ajustes. */
 
 .settings-dialog {
@@ -14,6 +15,62 @@
 
 .settings-nav {
     flex-wrap: nowrap;
+=======
+/* src/css/settings/popup.css
+   La ventana del popup (estilo Obsidian): capa oscura, barra lateral de secciones y contenido. */
+
+.settings-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.55);
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+.settings-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.settings-menu {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    width: min(900px, 100%);
+    height: min(640px, 100%);
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: var(--sidebar-secondary-color);
+    color: var(--text-sidebar-color);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+    transform: translateY(12px) scale(0.98);
+    transition: transform 0.2s ease;
+}
+
+.settings-overlay.open .settings-menu {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-overlay,
+    .settings-menu {
+        transition: none;
+    }
+}
+
+/* ----- Barra lateral con las secciones ----- */
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     gap: 4px;
     padding: 16px 12px;
     overflow-y: auto;
@@ -30,6 +87,35 @@
     opacity: 0.7;
 }
 
+<<<<<<< HEAD
+=======
+.settings-tab {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-sidebar-color);
+    font: inherit;
+    text-align: left;
+}
+
+.settings-tab:hover {
+    background-color: var(--sidebar-searchbar-color);
+    filter: none;
+}
+
+.settings-tab[aria-selected="true"] {
+    background-color: var(--sidebar-folder-color);
+    font-weight: bold;
+}
+
+.settings-tab:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* ----- Contenido de la sección ----- */
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 .settings-content {
     position: relative;
     min-width: 0;
@@ -45,10 +131,16 @@
     margin: 0 0 16px;
     padding-right: 40px;
     font-size: 1.25rem;
+<<<<<<< HEAD
     font-weight: bold;
     line-height: normal;
 }
 
+=======
+}
+
+/* Texto de ayuda bajo el título (lo puede usar cualquier sección) */
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 .settings-help {
     margin: 0 0 12px;
     font-size: 0.9rem;
@@ -59,16 +151,43 @@
     position: absolute;
     top: 12px;
     right: 12px;
+<<<<<<< HEAD
     z-index: 2;
     filter: invert(1) grayscale(100%) brightness(200%); /* la X clara sobre fondo oscuro */
 }
 
 @media (max-width: 640px) {
     .settings-body {
+=======
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-sidebar-color);
+    font-size: 1rem;
+}
+
+.settings-close:hover {
+    background-color: var(--sidebar-searchbar-color);
+    filter: none;
+}
+
+.settings-close:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* En pantallas estrechas las secciones pasan arriba, en horizontal */
+@media (max-width: 640px) {
+    .settings-menu {
+>>>>>>> c726006f31efb59036203943438a88438ae58827
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
     }
     .settings-nav {
+<<<<<<< HEAD
         flex-direction: row !important;
         overflow-x: auto;
         padding: 10px 12px;
@@ -76,4 +195,20 @@
     .settings-nav-title { display: none; }
     .settings-nav .nav-link { white-space: nowrap; }
     .settings-content { padding: 16px; }
+=======
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px 12px;
+    }
+    .settings-nav-title {
+        display: none;
+    }
+    .settings-tab {
+        width: auto;
+        white-space: nowrap;
+    }
+    .settings-content {
+        padding: 16px;
+    }
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 }

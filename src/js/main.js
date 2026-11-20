@@ -7,7 +7,10 @@ import { initTTS } from './voice/tts.js';
 import { initSpeech } from './voice/speech-to-text.js';
 import { initSidebarResize } from './layout/sidebar-resize.js';
 import { initSidebarToggle } from './layout/sidebar-toggle.js';
+<<<<<<< HEAD
 import { initFolderToggle } from './layout/folder-toggle.js';
+=======
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 import { initI18n } from './i18n/index.js';
 
 // =============== DOM References =============== //
@@ -190,5 +193,8 @@ initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
 });
+<<<<<<< HEAD
 initFolderToggle();
+=======
+>>>>>>> c726006f31efb59036203943438a88438ae58827
 initI18n();

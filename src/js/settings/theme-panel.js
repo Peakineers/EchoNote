@@ -182,6 +182,7 @@ export const themePanel = {
 
     html() {
         return `
+<<<<<<< HEAD
         <h2>Theme</h2>
         <div role="group" aria-label="Theme" data-list></div>
 
@@ -204,6 +205,30 @@ export const themePanel = {
             </div>
             <button type="button" class="btn btn-secondary w-100 text-start mt-2" data-done>Done</button>
         </div>`;
+=======
+            <h2>Theme</h2>
+            <div role="group" aria-label="Theme" data-list></div>
+
+            <button type="button" class="settings-link" data-new>New custom theme</button>
+
+            <div class="settings-custom" id="settings-editor" data-editor hidden>
+                <label class="settings-field">
+                    <span>Theme name</span>
+                    <input type="text" class="settings-name" data-name maxlength="24" autocomplete="off">
+                </label>
+                ${FIELDS.map(([key, label]) => `
+                    <label class="settings-color">
+                        <span>${label}</span>
+                        <input type="color" data-key="${key}">
+                    </label>`).join('')}
+                <p class="settings-warning" role="status" aria-live="polite" hidden></p>
+                <div class="settings-actions">
+                    <button type="button" class="settings-link" data-duplicate>Duplicate</button>
+                    <button type="button" class="settings-link" data-delete>Delete</button>
+                </div>
+                <button type="button" class="settings-link" data-done>Done</button>
+            </div>`;
+>>>>>>> c726006f31efb59036203943438a88438ae58827
     },
 
     /** @param {HTMLElement} root  el <section> de esta sección */
@@ -236,9 +261,14 @@ export const themePanel = {
         // --- Lista de temas (los nombres se insertan como texto, nunca como HTML) ---
         function radioRow(value, label) {
             const row = document.createElement('label');
+<<<<<<< HEAD
             row.className = 'form-check settings-option d-flex align-items-center gap-2 mb-0 ps-2';
             const input = document.createElement('input');
             input.className = 'form-check-input m-0 float-none flex-shrink-0';
+=======
+            row.className = 'settings-option';
+            const input = document.createElement('input');
+>>>>>>> c726006f31efb59036203943438a88438ae58827
             input.type = 'radio';
             input.name = 'theme';
             input.value = value;
@@ -248,6 +278,10 @@ export const themePanel = {
             row.append(input, text);
             return row;
         }
+<<<<<<< HEAD
+=======
+
+>>>>>>> c726006f31efb59036203943438a88438ae58827
         // Tema personalizado: el radio lo aplica y el botón "Edit" abre su editor.
         // El botón va fuera del <label> para que pulsarlo no cambie de tema.
         function customRow(theme) {
@@ -256,7 +290,11 @@ export const themePanel = {
 
             const edit = document.createElement('button');
             edit.type = 'button';
+<<<<<<< HEAD
             edit.className = 'btn btn-secondary btn-sm settings-edit';
+=======
+            edit.className = 'settings-edit';
+>>>>>>> c726006f31efb59036203943438a88438ae58827
             edit.dataset.editId = theme.id;
             edit.textContent = isEditing ? 'Close' : 'Edit';
             edit.setAttribute('aria-label', `${isEditing ? 'Close editor for' : 'Edit'} ${name}`);
