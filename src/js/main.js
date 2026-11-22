@@ -104,13 +104,13 @@ fontOptions.forEach((option) => {
         format('fontName', fontFamily);
 
         fontLabel.textContent = option.textContent;
+        fontLabel.style.fontFamily = option.style.fontFamily; // <-- nuevo
         fontOptions.forEach((o) => o.classList.remove('selected'));
         option.classList.add('selected');
 
         closeAllDropdowns();
     });
 });
-
 // =============== Font size =============== //
 function markSelectedSize(size) {
     sizeOptions.forEach((opt) => {
@@ -153,6 +153,12 @@ sizeInput.addEventListener('blur', () => {
 
 // Marcar el tamaño por defecto al cargar
 markSelectedSize(DEFAULT_SIZE);
+
+const initialFont = [...fontOptions].find((o) => o.textContent.trim() === fontLabel.textContent.trim());
+if (initialFont) {
+    fontLabel.style.fontFamily = initialFont.style.fontFamily;
+    initialFont.classList.add('selected');
+}
 
 // =============== Init =============== //
 initKeyboard(main_text);

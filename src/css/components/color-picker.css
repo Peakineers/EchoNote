@@ -28,14 +28,15 @@
 .cp-title.tight { padding-top: 4px; }
 .cp-sep { height: 1px; background: #e1e1e1; margin: 6px 0; }
 
-.cp .row { display: grid; grid-template-columns: repeat(10, 18px); gap: 4px; padding: 0 14px; justify-content: start; }
-.cp .shades { margin-top: 6px; row-gap: 0; }
-.cp .shades + .shades { margin-top: 0; }
-.cp .std { padding-bottom: 8px; }
+/* Filas de colores (antes .row / .base / .shades / .std, que chocaban con Bootstrap) */
+.cp .cp-row { display: grid; grid-template-columns: repeat(10, 18px); gap: 4px; padding: 0 14px; justify-content: start; }
+.cp .cp-shades { margin-top: 6px; row-gap: 0; }
+.cp .cp-shades + .cp-shades { margin-top: 0; }
+.cp .cp-std { padding-bottom: 8px; }
 
 .cp .sw { width: 18px; height: 18px; padding: 0; border: 1px solid transparent; background-clip: padding-box; cursor: pointer; box-sizing: border-box; }
-.cp .row.base .sw { border-color: #cfcfcf; }
-.cp .shades .sw { height: 16px; border: 0; }
+.cp .cp-row.cp-base .sw { border-color: #cfcfcf; }
+.cp .cp-shades .sw { height: 16px; border: 0; }
 .cp .sw:hover { outline: 2px solid #8a8a8a; outline-offset: 1px; position: relative; z-index: 1; }
 .cp .sw[aria-pressed="true"] { outline: 2px solid #c42b1c; outline-offset: 1px; position: relative; z-index: 1; }
 .cp .sw:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 1px; }

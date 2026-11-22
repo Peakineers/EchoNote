@@ -10,7 +10,7 @@
 import { t } from '../i18n/index.js';
 
 const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
-const MODEL = 'Xenova/whisper-tiny'; // para más precisión: 'Xenova/whisper-base' (descarga mayor)
+const MODEL = 'Xenova/whisper-base'; // para más precisión: 'Xenova/whisper-base' (descarga mayor)
 
 // Ajustes de la detección de pausas
 const VOICE_RMS = 0.015;   // volumen mínimo para considerar que hay voz
