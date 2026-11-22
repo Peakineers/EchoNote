@@ -93,6 +93,7 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;   
     text-align: left;
 }
 
@@ -111,9 +112,9 @@
 }
 
 .main-toolbar .font-size-box input {
-    width: 20px;
+    width: 30px;               /* antes 20px */
     height: 100%;
-    padding: 0 0 0 8px;
+    padding: 0 0 0 4px;        /* antes 0 0 0 8px */
     background: transparent;
     border: none;
     color: var(--text-main-color);
@@ -282,4 +283,13 @@
     width: 34px;
     height: 34px;
     border: 1px solid #777;
+}
+
+.main-toolbar .cp .cp-row.cp-base .sw {
+    border: 1px solid #777;
+}
+
+.main-toolbar .cp .cp-shades .sw {
+    height: 16px;
+    border: 0;
 }

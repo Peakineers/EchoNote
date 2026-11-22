@@ -31,7 +31,7 @@ const TEMPLATE = `
   <div data-theme></div>
   <div class="cp-sep"></div>
   <div class="cp-title tight" data-i18n>Standard colors</div>
-  <div class="row std" data-standard></div>
+  <div class="cp-row cp-std" data-standard></div>
   <div class="cp-sep" style="margin-top:0"></div>
   <button type="button" class="cp-item" data-more>
     <span class="ico">
@@ -91,13 +91,13 @@ export function initColorPicker({
 
   // Construir paletas
   const themeEl = picker.querySelector("[data-theme]");
-  const base = Object.assign(document.createElement("div"), { className: "row base" });
+  const base = Object.assign(document.createElement("div"), { className: "cp-row cp-base" });
   THEME.forEach((c) => base.append(swatch(c[0])));
   themeEl.append(base);
   for (let i = 1; i <= 5; i++) {
-    const row = Object.assign(document.createElement("div"), { className: "row shades" });
-    THEME.forEach((c) => row.append(swatch(c[i])));
-    themeEl.append(row);
+      const row = Object.assign(document.createElement("div"), { className: "cp-row cp-shades" });
+      THEME.forEach((c) => row.append(swatch(c[i])));
+      themeEl.append(row);
   }
   STANDARD.forEach((c) => picker.querySelector("[data-standard]").append(swatch(c)));
   GRADIENTS.forEach((g, i) => gradMenu.append(swatch(g, `Gradient ${i + 1}`)));

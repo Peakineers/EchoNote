@@ -202,7 +202,7 @@ export const themePanel = {
                 <button type="button" class="btn btn-secondary flex-fill mt-2" data-duplicate>Duplicate</button>
                 <button type="button" class="btn btn-secondary flex-fill mt-2" data-delete>Delete</button>
             </div>
-            <button type="button" class="btn btn-secondary w-100 text-start mt-2" data-done>Done</button>
+            <button type="button" class="btn btn-secondary w-100 text-center mt-2" data-done>Done</button>
         </div>`;
     },
 

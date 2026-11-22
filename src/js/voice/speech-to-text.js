@@ -5,6 +5,7 @@
 // Sirve para un contenteditable (el editor) o para un <input> (el buscador).
 
 import { createWhisperEngine } from './whisper-engine.js';
+import { getLanguage } from '../i18n/index.js';
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -17,13 +18,19 @@ const FATAL = {
 // Errores que indican que el motor nativo no sirve aquí (Brave, sin servicio...): se usa Whisper
 const USE_FALLBACK = ['network', 'service-not-allowed'];
 
+// Código de idioma de dictado para cada idioma de la interfaz
+const DICTATION_LANG = { es: 'es-ES', en: 'en-US' };
+
 /**
  * @param {Object} opts
  * @param {HTMLElement} opts.button  botón del micrófono
  * @param {HTMLElement} opts.target  contenteditable o <input> donde se escribe lo dictado
- * @param {string} [opts.lang]       idioma del dictado (por defecto, el del navegador)
+ * @param {string} [opts.lang]       idioma fijo del dictado (por defecto, el de la interfaz)
  */
-export function initSpeech({ button, target, lang = navigator.language || 'en-US' }) {
+export function initSpeech({ button, target, lang }) {
+    // Se calcula al empezar a dictar, así sigue los cambios de idioma de Ajustes
+    const getLang = () => lang || DICTATION_LANG[getLanguage()] || navigator.language || 'en-US';
+
     const idleTip = button.dataset.tooltip || 'Dictate';
     const idleLabel = button.getAttribute('aria-label') || idleTip;
 
@@ -88,7 +95,7 @@ export function initSpeech({ button, target, lang = navigator.language || 'en-US
         let errorMessage = '';
 
         recognition = new SpeechRecognition();
-        recognition.lang = lang;
+        recognition.lang = getLang();
         recognition.continuous = true;
         recognition.interimResults = false;
 
@@ -136,8 +143,10 @@ export function initSpeech({ button, target, lang = navigator.language || 'en-US
 
     // ---------- Motor 2: Whisper en local (cualquier navegador) ----------
     async function startWhisper() {
-        whisper ??= createWhisperEngine({
-            lang,
+        // Se recrea en cada dictado para usar el idioma actual.
+        // El modelo se comparte a nivel de módulo, así que no se vuelve a descargar.
+        whisper = createWhisperEngine({
+            lang: getLang(),
             onText: insertText,
             onStatus: (message) => {
                 // '' = vuelve el texto normal del botón
