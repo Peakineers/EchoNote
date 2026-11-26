@@ -105,4 +105,8 @@ export default {
         // Ajustes > Fuente
     'Interface font': 'Fuente de la interfaz',
     'Font used by the interface. The text of your notes is not affected.': 'Fuente que usa la interfaz. El texto de tus notas no cambia.',
+
+    'Back to notes': 'Volver a las notas',
+    'More formatting options': 'Más opciones de formato',
+    'Back to settings': 'Volver a los ajustes',
 };
