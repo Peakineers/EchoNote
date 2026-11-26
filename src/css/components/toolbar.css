@@ -85,18 +85,19 @@
 
 /* ===== Font selector ===== */
 .main-toolbar .font-type-btn {
-    width: 100px;
+    width: 135px;
     padding: 0 8px;
     gap: 4px;
     justify-content: space-between;
     color: var(--text-main-color);
 }
 
-.main-toolbar .font-type-btn span {
+.main-toolbar .font-type-btn span:not(.icon) {
     display: block;
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     text-align: left;
 }
@@ -116,9 +117,9 @@
 }
 
 .main-toolbar .font-size-box input {
-    width: 20px;
+    width: 34px;
     height: 100%;
-    padding: 0 0 0 8px;
+    padding: 0 0 0 6px;
     background: transparent;
     border: none;
     color: var(--text-main-color);
