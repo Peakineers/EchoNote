@@ -33,9 +33,19 @@
     margin: 0 0 0 5px;
 }
 
-.sidebar-logo > img {
+.sidebar-logo > .app-logo {
     width: 40px;
     height: 48px;
+    flex-shrink: 0;
+}
+
+/* Logo: theme-panel.js define --logo-bg y --logo-mark según el tema */
+.app-logo-bg {
+    fill: var(--logo-bg, #ffffff);
+}
+
+.app-logo-mark {
+    fill: var(--logo-mark, #13316b);
 }
 
 /* ===== Barra de búsqueda ===== */
