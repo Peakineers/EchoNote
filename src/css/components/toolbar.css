@@ -34,14 +34,20 @@
     justify-content: center;
 }
 
-.main-toolbar button img {
-    box-sizing: content-box;
-    filter: var(--main-toolbar-btn-color);
-    height: 18px;
+/* Iconos PNG usados como máscara: toman el color de "Editor text" */
+.main-toolbar .icon {
+    display: block;
+    flex-shrink: 0;
     width: 18px;
+    height: 18px;
+    background-color: var(--text-main-color);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
 }
 
-#mic2-btn img {
+.main-toolbar #mic2-btn .icon {
     width: 15px;
     height: 18px;
 }
@@ -66,15 +72,14 @@
     position: relative;
 }
 
-.main-toolbar .font-type-btn img,
-.main-toolbar .font-size-btn img {
-    filter: var(--main-toolbar-font);
+.main-toolbar .font-type-btn .icon,
+.main-toolbar .font-size-btn .icon {
     transition: transform 0.3s ease;
 }
 
 /* Bootstrap añade .show al botón mientras el menú está abierto */
-.main-toolbar .font-type-btn.show img,
-.main-toolbar .font-size-btn.show img {
+.main-toolbar .font-type-btn.show .icon,
+.main-toolbar .font-size-btn.show .icon {
     transform: rotate(180deg);
 }
 
@@ -93,11 +98,10 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
-    text-overflow: ellipsis;   
     text-align: left;
 }
 
-.main-toolbar .font-type-btn img {
+.main-toolbar .font-type-btn .icon {
     flex-shrink: 0;
     margin-left: auto;
 }
@@ -112,9 +116,9 @@
 }
 
 .main-toolbar .font-size-box input {
-    width: 30px;               /* antes 20px */
+    width: 20px;
     height: 100%;
-    padding: 0 0 0 4px;        /* antes 0 0 0 8px */
+    padding: 0 0 0 8px;
     background: transparent;
     border: none;
     color: var(--text-main-color);
@@ -197,10 +201,6 @@
     border-radius: 6px;
 }
 
-.main-toolbar .color-btn-box button {
-    background: transparent;
-}
-
 .main-toolbar .color-main-btn {
     width: 30px;
 }
@@ -211,12 +211,11 @@
     padding: 0;
 }
 
-.main-toolbar .color-caret-btn img {
-    filter: var(--main-toolbar-font);
+.main-toolbar .color-caret-btn .icon {
     transition: transform 0.3s ease;
 }
 
-.color-caret-btn[aria-expanded="true"] img {
+.color-caret-btn[aria-expanded="true"] .icon {
     transform: rotate(180deg);
 }
 /* ===== Color: menú ===== */
@@ -283,13 +282,4 @@
     width: 34px;
     height: 34px;
     border: 1px solid #777;
-}
-
-.main-toolbar .cp .cp-row.cp-base .sw {
-    border: 1px solid #777;
-}
-
-.main-toolbar .cp .cp-shades .sw {
-    height: 16px;
-    border: 0;
 }

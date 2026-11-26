@@ -11,8 +11,6 @@
     <script>
         try {
             const t = localStorage.getItem('echonotes-theme');
-            const f = localStorage.getItem('echonotes-ui-font');
-            if (f && f !== 'system') document.documentElement.dataset.uiFont = f;
             if (t && t !== 'system') {
                 const root = document.documentElement;
                 const custom = t === 'custom' || t.startsWith('custom:');
@@ -108,13 +106,13 @@
 
             <div class="toolitems">
                 <button type="button" class="bold-btn" id="bold-btn" aria-label="Bold" data-tooltip="Bold">
-                    <img src="assets/main-toolbar/Bold.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/Bold.png'); mask-image: url('assets/main-toolbar/Bold.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" class="italic-btn" id="italic-btn" aria-label="Italic" data-tooltip="Italic">
-                    <img src="assets/main-toolbar/Italic.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/Italic.png'); mask-image: url('assets/main-toolbar/Italic.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" class="underline-btn" id="underline-btn" aria-label="Underline" data-tooltip="Underline">
-                    <img src="assets/main-toolbar/Underline.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/Underline.png'); mask-image: url('assets/main-toolbar/Underline.png');" aria-hidden="true"></span>
                 </button>
             </div>
 
@@ -124,7 +122,7 @@
                     <button type="button" class="font-type-btn" id="font-type-btn" aria-label="Font" data-tooltip="Font"
                             data-bs-toggle="dropdown" data-bs-offset="0,6" aria-expanded="false">
                         <span>Mate</span>
-                        <img src="assets/CaretDown.png" alt="">
+                        <span class="icon" style="-webkit-mask-image: url('assets/CaretDown.png'); mask-image: url('assets/CaretDown.png');" aria-hidden="true"></span>
                     </button>
 
                     <div class="dropdown-menu font-menu" id="font-menu">
@@ -148,7 +146,7 @@
                         <input type="text" inputmode="numeric" maxlength="3" id="font-size-input" value="11" aria-label="Font size" data-tooltip="Font size">
                         <button type="button" class="font-size-btn" id="font-size-btn" aria-label="Font size options" data-tooltip="Font size options"
                                 data-bs-toggle="dropdown" data-bs-reference="parent" data-bs-offset="0,6" aria-expanded="false">
-                            <img src="assets/CaretDown.png" alt="">
+                            <span class="icon" style="-webkit-mask-image: url('assets/CaretDown.png'); mask-image: url('assets/CaretDown.png');" aria-hidden="true"></span>
                         </button>
 
                         <div class="dropdown-menu font-menu font-size-menu" id="font-size-menu">
@@ -173,10 +171,10 @@
                 <div class="color-dropdown-container" id="text-color-dropdown">
                     <div class="color-btn-box">
                         <button type="button" class="color-main-btn" id="text-color-btn" aria-label="Text color" data-tooltip="Text color">
-                            <img src="assets/main-toolbar/color.png" alt="">
+                            <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/color.png'); mask-image: url('assets/main-toolbar/color.png');" aria-hidden="true"></span>
                         </button>
                         <button type="button" class="color-caret-btn" id="text-color-menu-btn" aria-label="Text color options" data-tooltip="Text color options">
-                            <img src="assets/CaretDown.png" alt="">
+                            <span class="icon" style="-webkit-mask-image: url('assets/CaretDown.png'); mask-image: url('assets/CaretDown.png');" aria-hidden="true"></span>
                         </button>
                     </div>
 
@@ -187,10 +185,10 @@
                 <div class="color-dropdown-container" id="highlight-color-dropdown">
                     <div class="color-btn-box">
                         <button type="button" class="color-main-btn" id="highlight-color-btn" aria-label="Highlight color" data-tooltip="Highlight color">
-                            <img src="assets/main-toolbar/bckcolor.png" alt="">
+                            <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/bckcolor.png'); mask-image: url('assets/main-toolbar/bckcolor.png');" aria-hidden="true"></span>
                         </button>
                         <button type="button" class="color-caret-btn" id="highlight-color-menu-btn" aria-label="Highlight color options" data-tooltip="Highlight color options">
-                            <img src="assets/CaretDown.png" alt="">
+                            <span class="icon" style="-webkit-mask-image: url('assets/CaretDown.png'); mask-image: url('assets/CaretDown.png');" aria-hidden="true"></span>
                         </button>
                     </div>
 
@@ -200,22 +198,22 @@
 
             <div class="toolitems">
                 <button type="button" id="bulletPoint-btn" aria-label="Bulleted list" data-tooltip="Bulleted list">
-                    <img src="assets/main-toolbar/bullet.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/bullet.png'); mask-image: url('assets/main-toolbar/bullet.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" id="numPoints-btn" aria-label="Numbered list" data-tooltip="Numbered list">
-                    <img src="assets/main-toolbar/num.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/num.png'); mask-image: url('assets/main-toolbar/num.png');" aria-hidden="true"></span>
                 </button>
             </div>
 
             <div class="toolitems">
                 <button type="button" id="music-btn" aria-label="Add audio" data-tooltip="Add audio">
-                    <img src="assets/main-toolbar/music.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/music.png'); mask-image: url('assets/main-toolbar/music.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" id="picture-btn" aria-label="Add picture" data-tooltip="Add picture">
-                    <img src="assets/main-toolbar/picture.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/picture.png'); mask-image: url('assets/main-toolbar/picture.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" id="mic2-btn" aria-label="Dictate" data-tooltip="Dictate">
-                    <img src="assets/main-toolbar/mic2.png" alt="">
+                    <span class="icon" style="-webkit-mask-image: url('assets/main-toolbar/mic2.png'); mask-image: url('assets/main-toolbar/mic2.png');" aria-hidden="true"></span>
                 </button>
                 <button type="button" id="tts-btn" aria-label="Read aloud" aria-pressed="false" data-tooltip="Read aloud">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -229,7 +227,7 @@
         </div>
 
         <!--------------------------------------------------Main text-------------------------------------------------->
-        <div class="main-text" id="main-text" spellcheck="false" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content"></div>
+        <div class="main-text" id="main-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content"></div>
     </main>
 </body>
 </html>
