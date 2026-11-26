@@ -20,6 +20,11 @@ const GRADIENTS = [
   "linear-gradient(90deg,#000000,#7F7F7F)", "linear-gradient(90deg,#002060,#00B0F0)",
   "linear-gradient(90deg,#C00000,#FFC000)", "linear-gradient(135deg,#FFFFFF,#A6A6A6)",
 ];
+// "Automático" en el texto: sigue el color "Editor text" del tema, aunque se cambie después
+const AUTO_TEXT = "var(--text-main-color)";
+// Color temporal para localizar lo que crea execCommand (que no admite var())
+const MARKER = "#010203";
+const MARKER_RGB = "rgb(1, 2, 3)";
 
 const TEMPLATE = `
 <div class="cp" role="dialog" aria-label="Color picker">
@@ -133,15 +138,29 @@ export function initColorPicker({
       range.insertNode(span);
     } else {
       document.execCommand("styleWithCSS", false, true);
-      document.execCommand(command, false, color);
+      document.execCommand(command, false, color === AUTO_TEXT ? MARKER : color);
       // Devolverlo a false: applyFontSize() depende de que fontSize genere <font size="7">
       document.execCommand("styleWithCSS", false, false);
+      replaceMarker();
     }
   }
 
+  // Cambia el color temporal por la variable del tema
+  function replaceMarker() {
+    if (command !== "foreColor") return;
+    editor.querySelectorAll('[style*="color"], font[color]').forEach((el) => {
+      const isFont = el.getAttribute("color")?.toLowerCase() === MARKER;
+      if (!isFont && el.style.color !== MARKER_RGB) return;
+      if (isFont) el.removeAttribute("color");
+      el.style.color = AUTO_TEXT;
+    });
+  }
+  // Sin selección, el elemento no existe hasta que se escribe
+  editor.addEventListener("input", replaceMarker);
+
   let current = initial;
   function choose(color) {
-    const value = color || auto;
+    const value = color || (command === "foreColor" ? AUTO_TEXT : auto);
     current = value;
     mainBtn.style.setProperty("--current-color", barColor(value));
     picker.querySelectorAll(".sw").forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.color === color)));
