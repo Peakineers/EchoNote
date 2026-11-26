@@ -37,7 +37,7 @@ main > h1:focus{
     overflow-y: auto;
 }
 .main-text::selection{
-    background-color: rgba(245, 245, 220, 0.231);
+    background-color: rgba(157, 157, 157, 0.524);
 }
 
 .main-text:focus {

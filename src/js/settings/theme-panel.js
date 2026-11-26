@@ -122,6 +122,59 @@ function contrastWarnings(c) {
     return warnings;
 }
 
+// =============== Logo =============== //
+const LOGO_NAVY = '#13316b'; // color original de la "E"
+
+function toHsl(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    const l = max - d / 2;
+    if (!d) return [0, 0, l];
+    const h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, d / (1 - Math.abs(2 * l - 1)), l];
+}
+
+function fromHsl(h, s, l) {
+    const channel = (n) => {
+        const k = (n + h / 30) % 12;
+        const v = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(v * 255).toString(16).padStart(2, '0');
+    };
+    return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+const clamp = (v) => Math.min(1, Math.max(0, v));
+
+// Aplica al acento el mismo cambio de tono que convierte el acento por defecto en el azul original
+function logoMark(accent, reference) {
+    if (accent === reference) return LOGO_NAVY;
+    const [h, s, l] = toHsl(accent);
+    const [refH, refS, refL] = toHsl(reference);
+    const [navyH, navyS, navyL] = toHsl(LOGO_NAVY);
+    const hue = (h + navyH - refH + 360) % 360;
+    const sat = s === 0 ? 0 : clamp(s + navyS - refS); // los grises siguen siendo grises
+    const light = clamp((l * navyL) / Math.max(refL, 0.01)); // proporcional: no llega a negro
+    return fromHsl(hue, sat, light);
+}
+
+// Acento del tema por defecto, leído de base.css
+function readDefaultAccent() {
+    const root = document.documentElement;
+    const theme = root.dataset.theme;
+    delete root.dataset.theme;
+    const { accent } = readCurrentColors();
+    if (theme !== undefined) root.dataset.theme = theme;
+    return accent;
+}
+
+function updateLogo() {
+    const { accent, sidebarText } = readCurrentColors();
+    const style = document.documentElement.style;
+    style.setProperty('--logo-bg', sidebarText);
+    style.setProperty('--logo-mark', logoMark(accent, readDefaultAccent()));
+}
+
 // =============== Aplicar temas =============== //
 // Variables que se escriben en <html> cuando el tema es personalizado
 function customVars(c) {
@@ -149,6 +202,7 @@ function applyCustom(colors) {
     const style = document.documentElement.style;
     for (const [name, value] of Object.entries(vars)) style.setProperty(name, value);
     write(CUSTOM_CSS_KEY, Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';'));
+    updateLogo();
 }
 
 function applyTheme(active, themes) {
@@ -163,6 +217,7 @@ function applyTheme(active, themes) {
     } else {
         root.dataset.theme = active;
     }
+    updateLogo();
 }
 
 // Colores del tema que se está viendo ahora, para empezar un tema nuevo desde ahí
@@ -213,6 +268,8 @@ export const themePanel = {
         write(THEMES_KEY, JSON.stringify(themes)); // guarda también la migración
         write(THEME_KEY, active);
         applyTheme(active, themes);
+        // El tema System cambia con el modo claro/oscuro del sistema operativo
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateLogo);
 
         const list = root.querySelector('[data-list]');
         const newBtn = root.querySelector('[data-new]');
