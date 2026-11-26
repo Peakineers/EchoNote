@@ -271,3 +271,18 @@
         animation: none;
     }
 }
+
+/* ===== Iconos de la sidebar: toman el color de "Sidebar text" ===== */
+.sidebar img.sb-icon {
+    object-position: -9999px;   /* oculta el PNG original; queda el fondo recortado por la máscara */
+    background-color: var(--text-sidebar-color);
+    filter: none;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-origin: content-box;   /* respeta el padding (icono de ordenar) */
+    mask-origin: content-box;
+    -webkit-mask-clip: content-box;
+    mask-clip: content-box;
+}
