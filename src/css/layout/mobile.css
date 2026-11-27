@@ -9,11 +9,26 @@
 /* Fuera del breakpoint estos controles no existen (sin !important: el selector ya pesa más
    que `.main-toolbar button`). */
 .settings-nav-chevron,
-.settings-nav-icon,
 .btn-back,
 .settings-back,
 .main-toolbar .toolbar-more {
     display: none;
+}
+
+/* Iconos de la lista de secciones de ajustes. En escritorio van a la izquierda del nombre;
+   en móvil (abajo) pasan a la derecha, dentro del cuadro. */
+.settings-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-nav-icon {
+    order: -1;
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
 }
 
 @media (max-width: 640px) {
@@ -321,6 +336,10 @@
         flex: none;
         width: 20px;
         height: 20px;
+    }
+
+    .settings-nav-icon {
+        order: 0; /* a la derecha del nombre */
     }
 
     .settings-nav-label {
