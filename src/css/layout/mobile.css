@@ -1,0 +1,385 @@
+/* src/css/layout/mobile.css
+   Versión móvil (prototipo de Figma, página "Mobile"). Dos pantallas a pantalla completa:
+     - Lista: la sidebar, con el mismo aspecto que en escritorio, ocupa toda la ventana.
+     - Nota:  el editor ocupa toda la ventana, con flecha para volver y la barra de formato abajo.
+   mobile.js cambia entre ambas con html[data-view="note"].
+   Importar el ÚLTIMO en style.css: sobrescribe reglas de sidebar.css, sidebar-resize.css,
+   folder-tree.css, editor.css y toolbar.css (mismo peso de selector, gana el que va después). */
+
+/* Fuera del breakpoint estos controles no existen (sin !important: el selector ya pesa más
+   que `.main-toolbar button`). */
+.settings-nav-chevron,
+.btn-back,
+.settings-back,
+.main-toolbar .toolbar-more {
+    display: none;
+}
+
+/* Iconos de la lista de secciones de ajustes. En escritorio van a la izquierda del nombre;
+   en móvil (abajo) pasan a la derecha, dentro del cuadro. */
+.settings-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-nav-icon {
+    order: -1;
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+@media (max-width: 640px) {
+
+    /* Margen exterior igual que en escritorio (.5rem), o mayor si hay notch / barra del sistema:
+       así las tarjetas (sidebar y nota) conservan sus esquinas redondeadas de 20px. */
+    :root {
+        --pad-top: max(0.5rem, env(safe-area-inset-top, 0px));
+        --pad-right: max(0.5rem, env(safe-area-inset-right, 0px));
+        --pad-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+        --pad-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    }
+
+    /* ===== Estructura: una sola columna, una pantalla a la vez ===== */
+    body {
+        display: block;
+        padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+    }
+
+    html:not([data-view="note"]) main {
+        display: none;
+    }
+
+    html[data-view="note"] .sidebar {
+        display: none;
+    }
+
+    /* ===== Pantalla 1: lista (sidebar) =====
+       La sidebar NO se rediseña: conserva exactamente los estilos de escritorio (logo, búsqueda,
+       acciones, carpetas, notas, +, ajustes). Solo ocupa todo el ancho porque body ya no es una
+       rejilla, y se oculta la barra de arrastre, que aquí no tiene sentido. */
+    .sidebar-resizer {
+        display: none;
+    }
+
+    /* ===== Pantalla 2: nota ===== */
+    main {
+        position: relative;
+        height: calc(100dvh - var(--pad-top) - var(--pad-bottom));
+        min-height: 0;
+        padding: 1rem 20px 0; /* conserva el radio de 20px de editor.css */
+        overflow: hidden;
+    }
+
+    .btn-back {
+        position: absolute;
+        top: 0.7rem;
+        left: 8px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        color: var(--accent-color);
+    }
+
+    .btn-back svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .btn-back:focus-visible,
+    .main-toolbar .toolbar-more:focus-visible {
+        outline: 2px solid #4d9fff;
+        outline-offset: 1px;
+    }
+
+    main > h1 {
+        padding-left: 40px;
+        margin-bottom: 0.5em;
+        font-size: 1.8rem;
+    }
+
+    .main-text {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        /* Espacio para que el final del texto no quede tapado por la barra de formato */
+        padding-bottom: 140px;
+        font-size: 16px;
+    }
+
+    /* ===== Barra de formato: fija abajo, en dos filas =====
+       Fila inferior (siempre): negrita, cursiva, subrayado, color, audio, dictado, "más".
+       Fila superior (al pulsar ⋮): fuente, tamaño, resaltado, listas, imagen y lectura. */
+    .main-toolbar {
+        position: fixed;
+        /* Alineada con la tarjeta de la nota: mismo margen exterior y mismas esquinas inferiores */
+        left: var(--pad-left);
+        right: var(--pad-right);
+        bottom: calc(var(--pad-bottom) + var(--keyboard-inset, 0px));
+        z-index: 20;
+        height: auto;
+        margin: 0;
+        padding: 8px;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        gap: 6px 4px;
+        background-color: var(--main-toolbar-scnd-color);
+        border-top: 1px solid var(--main-toolbar-color);
+        border-radius: 0 0 20px 20px;
+    }
+
+    /* Los grupos desaparecen: cada botón se coloca por separado con `order` */
+    .main-toolbar .toolitems {
+        display: contents;
+    }
+
+    /* Salto de línea entre las dos filas */
+    .main-toolbar::before {
+        content: "";
+        order: 8;
+        flex: 0 0 100%;
+        height: 0;
+    }
+
+    .main-toolbar button {
+        width: 40px;
+        height: 40px;
+        background-color: transparent;
+    }
+
+    .main-toolbar .toolbar-more {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-main-color);
+    }
+
+    .main-toolbar .toolbar-more svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .main-toolbar .toolbar-more[aria-expanded="true"] {
+        outline: 2px solid var(--accent-color); /* el estado no depende solo del color */
+        outline-offset: -2px;
+    }
+
+    /* Fila superior (orden 1-7) */
+    .toolitems > .font-dropdown-container:first-child { order: 1; }
+    .toolitems > .font-dropdown-container:last-child  { order: 2; }
+    #highlight-color-dropdown { order: 3; }
+    #bulletPoint-btn          { order: 4; }
+    #numPoints-btn            { order: 5; }
+    #picture-btn              { order: 6; }
+    #tts-btn                  { order: 7; }
+
+    /* Fila inferior (orden 10+) */
+    #bold-btn            { order: 10; }
+    #italic-btn          { order: 11; }
+    #underline-btn       { order: 12; }
+    #text-color-dropdown { order: 13; }
+    #music-btn           { order: 14; }
+    #mic2-btn            { order: 15; }
+    .main-toolbar .toolbar-more { order: 16; }
+
+    /* Fila superior plegada */
+    .main-toolbar:not(.is-expanded) :is(
+        .toolitems > .font-dropdown-container,
+        #highlight-color-dropdown,
+        #bulletPoint-btn,
+        #numPoints-btn,
+        #picture-btn,
+        #tts-btn
+    ) {
+        display: none;
+    }
+
+    /* Selector de fuente y de tamaño */
+    .main-toolbar .font-type-btn {
+        width: 112px;
+        height: 40px;
+        background-color: var(--main-color);
+    }
+
+    .main-toolbar .font-size-box {
+        height: 40px;
+        background-color: var(--main-color);
+    }
+
+    .main-toolbar .font-size-box input {
+        width: 34px;
+        padding: 0;
+        font-size: 16px;
+    }
+
+    .main-toolbar .font-size-box .font-size-btn {
+        width: 30px;
+        height: 100%;
+    }
+
+    .main-toolbar .color-btn-box {
+        height: 40px;
+        background-color: transparent;
+    }
+
+    .main-toolbar .color-main-btn {
+        width: 40px;
+    }
+
+    .main-toolbar .color-caret-btn {
+        width: 24px;
+        height: 100%;
+    }
+
+    /* Los menús de color se abren hacia arriba, anclados a la barra (que es fija) */
+    .color-dropdown-container {
+        position: static;
+    }
+
+    .main-toolbar .color-grid {
+        top: auto;
+        bottom: calc(100% + 6px);
+        left: 8px;
+    }
+
+    .color-grid .cp {
+        width: min(244px, calc(100vw - 16px));
+    }
+
+    /* Los degradados no caben a la derecha del menú: se abren encima de él */
+    .main-toolbar .cp .submenu {
+        left: auto;
+        right: 8px;
+        bottom: 8px;
+    }
+
+    .main-toolbar .cp .cp-item {
+        min-height: 44px;
+    }
+
+    /* ===== Ajustes: primero la lista de secciones; al tocar una se abren sus opciones =====
+       settings/index.js pone .is-detail en .settings-body al entrar en una sección.
+       Sin .is-detail se ve la lista (Theme, Language...); con .is-detail, solo la sección
+       elegida con una flecha para volver a la lista. */
+    .settings-dialog {
+        --bs-modal-margin: 0.5rem;
+        --bs-modal-width: 100%;
+        max-width: calc(100% - 1rem);
+        margin: 0.5rem;
+    }
+
+    .settings-body {
+        position: relative; /* la X y la flecha de volver se colocan respecto a la ventana */
+        height: calc(100dvh - 1rem);
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .settings-content {
+        position: static;
+        padding: 20px 16px 24px;
+    }
+
+    .settings-panel {
+        max-width: none;
+    }
+
+    .settings-panel h2 {
+        padding-left: 40px; /* deja sitio a la flecha de volver */
+    }
+
+    /* Lista de secciones */
+    .settings-nav {
+        flex-direction: column !important;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 20px 16px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .settings-nav-title {
+        display: block;
+        margin: 0 0 8px;
+        padding: 0 44px 0 4px; /* sin pisar la X */
+        font-size: 1.25rem;
+        font-weight: bold;
+        letter-spacing: 0;
+        text-transform: none;
+        opacity: 1;
+    }
+
+    /* Cada sección es un cuadro como el de las carpetas de la sidebar:
+       flecha a la izquierda, nombre en negrita e icono a la derecha */
+    .settings-nav .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 49px;
+        padding: 10px;
+        border-radius: 8px;
+        background-color: var(--sidebar-folder-color);
+        font-size: 1rem;
+        font-weight: bold;
+        white-space: normal;
+    }
+
+    .settings-nav-chevron,
+    .settings-nav-icon {
+        display: block;
+        flex: none;
+        width: 20px;
+        height: 20px;
+    }
+
+    .settings-nav-icon {
+        order: 0; /* a la derecha del nombre */
+    }
+
+    .settings-nav-label {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Lista: sin opciones a la vista. Sección abierta: sin lista */
+    .settings-body:not(.is-detail) .tab-content {
+        display: none;
+    }
+
+    .settings-body.is-detail .settings-nav {
+        display: none;
+    }
+
+    .settings-back {
+        position: absolute;
+        top: 12px;
+        left: 8px;
+        z-index: 2;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        color: var(--text-sidebar-color);
+    }
+
+    .settings-body.is-detail .settings-back {
+        display: flex;
+    }
+
+    .settings-back svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .settings-back:focus-visible {
+        outline: 2px solid #4d9fff;
+        outline-offset: 1px;
+    }
+}

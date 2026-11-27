@@ -9,6 +9,7 @@ import { initSidebarResize } from './layout/sidebar-resize.js';
 import { initSidebarToggle } from './layout/sidebar-toggle.js';
 import { initFolderToggle } from './layout/folder-toggle.js';
 import { initI18n } from './i18n/index.js';
+import { initMobile } from './layout/mobile.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -198,3 +199,9 @@ initSidebarToggle({
 });
 initFolderToggle();
 initI18n();
+initMobile({
+    sidebar: document.querySelector('.sidebar'),
+    backBtn: document.querySelector('.btn-back'),
+    toolbar: document.querySelector('.main-toolbar'),
+    moreBtn: document.getElementById('toolbar-more-btn'),
+});

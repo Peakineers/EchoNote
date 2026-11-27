@@ -36,9 +36,6 @@ main > h1:focus{
     font-family: sans-serif;
     overflow-y: auto;
 }
-.main-text::selection{
-    background-color: rgba(157, 157, 157, 0.524);
-}
 
 .main-text:focus {
     outline: none;

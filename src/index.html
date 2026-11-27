@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>EchoNotes</title>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
@@ -24,7 +24,7 @@
         } catch {}
     </script>
 
-    <!-- style.css ya importa base, editor, toolbar, sidebar, color-picker, tooltip, settings y speech -->
+    <!-- style.css ya importa base, editor, toolbar, sidebar, color-picker, tooltip, settings, speech y mobile -->
     <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="/src/js/main.js"></script>
 </head>
@@ -110,6 +110,14 @@
 
     <!--------------------------------------------------Main-------------------------------------------------->
     <main>
+        <!-- Solo se ve en móvil (mobile.css): vuelve a la lista de notas -->
+        <button type="button" class="btn-back" aria-label="Back to notes" data-tooltip="Back to notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+            </svg>
+        </button>
+
         <h1 spellcheck="false" contenteditable="true" role="textbox" aria-label="Note title">New Note</h1>
 
         <!--------------------------------------------------Main toolbar-------------------------------------------------->
@@ -231,6 +239,14 @@
                         <path d="M11 5 6 9H3v6h3l5 4z"/>
                         <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
                         <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+                    </svg>
+                </button>
+                <!-- Solo se ve en móvil (mobile.css): despliega la segunda fila de la barra -->
+                <button type="button" class="toolbar-more" id="toolbar-more-btn" aria-label="More formatting options" aria-expanded="false" data-tooltip="More formatting options">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1.8"/>
+                        <circle cx="12" cy="12" r="1.8"/>
+                        <circle cx="12" cy="19" r="1.8"/>
                     </svg>
                 </button>
             </div>

@@ -7,7 +7,11 @@ import { t, onLanguageChange } from '../i18n/index.js';
 const STORAGE_KEY = 'echonotes-sidebar-collapsed';
 
 function read() {
-    try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch { return false; }
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === null) return matchMedia('(max-width: 768px)').matches;
+        return saved === '1';
+    } catch { return false; }
 }
 
 function write(collapsed) {
