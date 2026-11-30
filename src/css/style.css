@@ -12,4 +12,6 @@
 @import url('layout/sidebar-resize.css');
 @import url('layout/folder-tree.css');
 @import url('bootstrap-bridge.css');
+@import url('components/images.css');
 @import url('layout/mobile.css');
+@import url('corners-panel.css');

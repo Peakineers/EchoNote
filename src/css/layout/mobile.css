@@ -176,8 +176,7 @@
     #highlight-color-dropdown { order: 3; }
     #bulletPoint-btn          { order: 4; }
     #numPoints-btn            { order: 5; }
-    #picture-btn              { order: 6; }
-    #tts-btn                  { order: 7; }
+    #tts-btn                  { order: 6; }
 
     /* Fila inferior (orden 10+) */
     #bold-btn            { order: 10; }
@@ -194,7 +193,6 @@
         #highlight-color-dropdown,
         #bulletPoint-btn,
         #numPoints-btn,
-        #picture-btn,
         #tts-btn
     ) {
         display: none;

@@ -10,6 +10,7 @@ import { initSidebarToggle } from './layout/sidebar-toggle.js';
 import { initFolderToggle } from './layout/folder-toggle.js';
 import { initI18n } from './i18n/index.js';
 import { initMobile } from './layout/mobile.js';
+import { initImages } from './editor/images.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -205,3 +206,4 @@ initMobile({
     toolbar: document.querySelector('.main-toolbar'),
     moreBtn: document.getElementById('toolbar-more-btn'),
 });
+initImages({ editor: main_text});

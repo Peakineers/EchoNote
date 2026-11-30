@@ -58,6 +58,26 @@ main {
 .sidebar {
     position: relative;
 }
+html[data-sidebar="collapsed"] .sidebar-logo > img,
+html[data-sidebar="collapsed"] .sidebar-logo > .app-logo,
+html[data-sidebar="collapsed"] .sidebar-logo p,
+html[data-sidebar="collapsed"] .search-bar,
+html[data-sidebar="collapsed"] .sidebar-btns,
+html[data-sidebar="collapsed"] .folder,
+html[data-sidebar="collapsed"] .plus,
+html[data-sidebar="collapsed"] .sidebar-resizer {
+    display: none;
+}
+
+body.sidebar-animating .sidebar-logo > img,
+body.sidebar-animating .sidebar-logo > .app-logo,
+body.sidebar-animating .sidebar-logo p,
+body.sidebar-animating .search-bar,
+body.sidebar-animating .sidebar-btns,
+body.sidebar-animating .folder,
+body.sidebar-animating .plus {
+    animation: sidebar-fade-in 0.3s ease;
+}
 
 .sidebar-resizer {
     position: absolute;

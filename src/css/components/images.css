@@ -1,0 +1,124 @@
+/* src/css/components/images.css
+   Imágenes del editor: modos (en línea / delante / detrás), marco con asas y mini barra. */
+
+/* El editor es el "contenedor" de las imágenes flotantes. isolation crea su propio contexto de
+   apilado: así una imagen con z-index negativo queda DETRÁS del texto pero DELANTE del fondo. */
+.main-text {
+    position: relative;
+    isolation: isolate;
+}
+
+.main-text.img-drag-over {
+    outline: 2px dashed var(--accent-color);
+    outline-offset: -4px;
+}
+
+/* ===== La imagen ===== */
+.img-wrap {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+    vertical-align: bottom;
+    line-height: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
+
+/* base.css fija img a 23x23: aquí se anula */
+.img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    pointer-events: none; /* los clics los recibe el contenedor */
+}
+
+.img-wrap[data-mode="front"],
+.img-wrap[data-mode="behind"] {
+    position: absolute;
+    max-width: none;
+}
+
+.img-wrap[data-mode="front"]  { z-index: 2; }
+.img-wrap[data-mode="behind"] { z-index: -1; }
+
+/* ===== Marco de selección ===== */
+.img-frame {
+    position: fixed;
+    z-index: 30;
+    box-sizing: border-box;
+    border: 2px solid var(--accent-color);
+    pointer-events: none;
+}
+
+.img-frame[hidden],
+.img-toolbar[hidden] {
+    display: none;
+}
+
+/* Zona para mover (solo imágenes flotantes) */
+.img-move {
+    position: absolute;
+    inset: 0;
+    cursor: move;
+    touch-action: none;
+    pointer-events: none;
+}
+
+.img-frame[data-mode="front"] .img-move,
+.img-frame[data-mode="behind"] .img-move {
+    pointer-events: auto;
+}
+
+.img-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid var(--accent-color);
+    border-radius: 50%;
+    background: #fff;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.img-handle[data-corner="nw"] { top: -8px;    left: -8px;  cursor: nwse-resize; }
+.img-handle[data-corner="ne"] { top: -8px;    right: -8px; cursor: nesw-resize; }
+.img-handle[data-corner="sw"] { bottom: -8px; left: -8px;  cursor: nesw-resize; }
+.img-handle[data-corner="se"] { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+/* ===== Mini barra de opciones ===== */
+.img-toolbar {
+    position: fixed;
+    z-index: 31;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 8px;
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.img-toolbar button {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* El modo activo se ve por el contorno y el peso de la letra, no solo por el color */
+.img-toolbar button[aria-pressed="true"] {
+    background-color: var(--main-color);
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+    font-weight: bold;
+}
+
+.img-toolbar button:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: -2px;
+}
