@@ -109,4 +109,20 @@ export default {
     'Back to notes': 'Volver a las notas',
     'More formatting options': 'Más opciones de formato',
     'Back to settings': 'Volver a los ajustes',
+
+        // Imágenes
+    'Image options': 'Opciones de imagen',
+    'Inline': 'En línea',
+    'Inline with text': 'En línea con el texto',
+    'In front': 'Delante',
+    'In front of text': 'Delante del texto',
+    'Behind': 'Detrás',
+    'Behind text': 'Detrás del texto',
+    'Delete image': 'Eliminar imagen',
+
+        // Ajustes > Esquinas
+    'Corners': 'Esquinas',
+    'Shape of the sidebar and the note. Square corners also remove the space between them.': 'Forma de la barra lateral y de la nota. Las esquinas cuadradas también quitan el espacio entre ambas.',
+    'Rounded': 'Redondeadas',
+    'Square': 'Cuadradas',
 };

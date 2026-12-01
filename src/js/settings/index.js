@@ -13,7 +13,7 @@ import { ttsPanel } from './tts-panel.js';
 import { languagePanel } from './language-panel.js';
 import { aboutPanel } from './about-panel.js';
 
-const PANELS = [themePanel, languagePanel,fontPanel, ttsPanel, aboutPanel];
+const PANELS = [themePanel, languagePanel, fontPanel, ttsPanel, aboutPanel];
 
 const MOBILE = '(max-width: 640px)'; // el mismo breakpoint que popup.css y mobile.css
 
