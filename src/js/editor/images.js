@@ -72,12 +72,22 @@ export function initImages({ editor, button }) {
     bar.hidden = true;
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', 'Image options');
+    const icon = (inner) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
     bar.innerHTML = `
-        <button type="button" data-mode="inline" aria-label="Inline with text">Inline</button>
-        <button type="button" data-mode="front" aria-label="In front of text">In front</button>
-        <button type="button" data-mode="behind" aria-label="Behind text">Behind</button>
-        <button type="button" data-delete aria-label="Delete image">Delete</button>`;
-
+        <button type="button" data-mode="inline" aria-label="Inline with text" data-tooltip="Inline with text">
+            ${icon('<path d="M3 5h18"/><path d="M3 19h18"/><rect x="8" y="9" width="8" height="6" rx="1"/>')}
+        </button>
+        <button type="button" data-mode="front" aria-label="In front of text" data-tooltip="In front of text">
+            ${icon('<path d="M3 6h18" opacity=".5"/><path d="M3 12h18" opacity=".5"/><path d="M3 18h18" opacity=".5"/><rect x="7" y="8" width="11" height="9" rx="1" fill="var(--main-toolbar-scnd-color)"/>')}
+        </button>
+        <button type="button" data-mode="behind" aria-label="Behind text" data-tooltip="Behind text">
+            ${icon('<rect x="7" y="7" width="11" height="10" rx="1" fill="currentColor" fill-opacity=".35"/><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/>')}
+        </button>
+        <span class="img-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" data-delete aria-label="Delete image" data-tooltip="Delete image">
+            ${icon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>')}
+        </button>`;
     document.body.append(frame, bar);
     bar.addEventListener('mousedown', (e) => e.preventDefault()); // no le quita el foco al editor
 

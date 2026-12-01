@@ -1,8 +1,8 @@
 /* src/css/components/images.css
-   Imágenes del editor: modos (en línea / delante / detrás), marco con asas y mini barra. */
+   Imágenes del editor: modos (en línea / delante / detrás), marco con asas y mini barra de iconos. */
 
-/* El editor es el "contenedor" de las imágenes flotantes. isolation crea su propio contexto de
-   apilado: así una imagen con z-index negativo queda DETRÁS del texto pero DELANTE del fondo. */
+/* El editor es el "contenedor" de las imágenes flotantes. isolation crea su propio contexto
+   de apilado: así una imagen con z-index negativo queda DETRÁS del texto pero DELANTE del fondo. */
 .main-text {
     position: relative;
     isolation: isolate;
@@ -88,11 +88,12 @@
 .img-handle[data-corner="sw"] { bottom: -8px; left: -8px;  cursor: nesw-resize; }
 .img-handle[data-corner="se"] { bottom: -8px; right: -8px; cursor: nwse-resize; }
 
-/* ===== Mini barra de opciones ===== */
+/* ===== Mini barra de opciones (iconos) ===== */
 .img-toolbar {
     position: fixed;
     z-index: 31;
     display: flex;
+    align-items: center;
     gap: 2px;
     padding: 4px;
     border-radius: 8px;
@@ -102,20 +103,33 @@
 }
 
 .img-toolbar button {
-    height: 28px;
-    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     border-radius: 6px;
     color: inherit;
-    font-size: 0.8rem;
-    white-space: nowrap;
 }
 
-/* El modo activo se ve por el contorno y el peso de la letra, no solo por el color */
+.img-toolbar button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.img-toolbar-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background-color: color-mix(in srgb, var(--text-main-color) 30%, transparent);
+}
+
+/* El modo activo se ve por el contorno y el fondo, no solo por el color */
 .img-toolbar button[aria-pressed="true"] {
     background-color: var(--main-color);
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
-    font-weight: bold;
 }
 
 .img-toolbar button:focus-visible {
