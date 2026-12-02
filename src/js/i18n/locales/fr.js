@@ -1,0 +1,182 @@
+// src/js/i18n/locales/fr.js
+// Clave = texto en inglés tal como aparece en la app. No repitas traducciones iguales
+// para claves distintas (el traductor no sabría volver al inglés).
+
+export default {
+    // Sidebar
+    'Notes sidebar': 'Barre latérale des notes',
+    'Collapse sidebar': 'Réduire la barre latérale',
+    'Expand sidebar': 'Développer la barre latérale',
+    'Resize sidebar': 'Redimensionner la barre latérale',
+    'Drag to resize (double-click to reset)': 'Glisser pour redimensionner (double-cliquer pour réinitialiser)',
+    'Search': 'Rechercher',
+    'Search notes': 'Rechercher dans les notes',
+    'Voice search': 'Recherche vocale',
+    'Notes actions': 'Actions sur les notes',
+    'Add folder': 'Ajouter un dossier',
+    'Add note': 'Ajouter une note',
+    'Sort notes': 'Trier les notes',
+    'Trash': 'Corbeille',
+    'Add widgets': 'Ajouter des widgets',
+    'Settings': 'Paramètres',
+
+    // Editor y barra de herramientas
+    'Note title': 'Titre de la note',
+    'Note content': 'Contenu de la note',
+    'Text formatting': 'Mise en forme du texte',
+    'Bold': 'Gras',
+    'Italic': 'Italique',
+    'Underline': 'Souligné',
+    'Font': 'Police',
+    'Font size': 'Taille de police',
+    'Font size options': 'Options de taille de police',
+    'Text color': 'Couleur du texte',
+    'Text color options': 'Options de couleur du texte',
+    'Highlight color': 'Couleur de surbrillance',
+    'Highlight color options': 'Options de couleur de surbrillance',
+    'Bulleted list': 'Liste à puces',
+    'Numbered list': 'Liste numérotée',
+    'Add audio': 'Ajouter un audio',
+    'Add picture': 'Ajouter une image',
+    'Dictate': 'Dicter',
+    'Stop dictation': 'Arrêter la dictée',
+    'Read aloud': 'Lire à voix haute',
+
+    // Selector de color
+    'Color picker': 'Sélecteur de couleur',
+    'Automatic': 'Automatique',
+    'No color': 'Aucune couleur',
+    'Theme colors': 'Couleurs du thème',
+    'Standard colors': 'Couleurs standard',
+    'More colors...': 'Plus de couleurs...',
+    'Gradient': 'Dégradé',
+
+    // Dictado (whisper-engine.js)
+    'Loading speech model…': 'Chargement du modèle vocal…',
+    'Downloading speech model… {n}%': 'Téléchargement du modèle vocal… {n}%',
+
+    // Ajustes (general)
+    'Settings sections': 'Sections des paramètres',
+    'Close settings': 'Fermer les paramètres',
+    'Theme': 'Thème',
+    'Language': 'Langue',
+    'Language of the interface.': 'Langue de l’interface.',
+    'System': 'Système',
+
+    // Ajustes > Tema
+    'Light': 'Clair',
+    'Dark': 'Sombre',
+    'Ocean': 'Océan',
+    'Rose': 'Rose',
+    'Rose Light': 'Rose clair',
+    'Monochrome': 'Monochrome',
+    'New custom theme': 'Nouveau thème personnalisé',
+    'Limit reached (10 custom themes)': 'Limite atteinte (10 thèmes personnalisés)',
+    'Theme name': 'Nom du thème',
+    'Page background': 'Arrière-plan de la page',
+    'Editor background': 'Arrière-plan de l’éditeur',
+    'Editor text': 'Texte de l’éditeur',
+    'Sidebar background': 'Arrière-plan de la barre latérale',
+    'Sidebar text': 'Texte de la barre latérale',
+    'Accent (title, logo)': 'Accentuation (titre, logo)',
+    'Duplicate': 'Dupliquer',
+    'Delete': 'Supprimer',
+    'Click again to delete': 'Cliquer à nouveau pour supprimer',
+    'Done': 'Terminé',
+    'Edit': 'Modifier',
+    'Close': 'Fermer',
+    'Untitled': 'Sans titre',
+
+    // Ajustes > Texto a voz
+    'Text to speech': 'Synthèse vocale',
+    'Voice used by the "Read aloud" button in the toolbar.': 'Voix utilisée par le bouton « Lire à voix haute » de la barre d’outils.',
+    'TTS voice': 'Voix de synthèse vocale',
+    'System default': 'Valeur par défaut du système',
+
+    // Ajustes > Acerca de
+    'About': 'À propos',
+    'A note-taking app with text formatting, voice dictation and read aloud.': 'Une application de prise de notes avec mise en forme du texte, dictée vocale et lecture à voix haute.',
+    'Version': 'Version',
+    'Dictation': 'Dictée',
+    "Uses your browser's speech recognition when available. Otherwise, a Whisper model runs locally on your device.": 'Utilise la reconnaissance vocale de votre navigateur lorsqu’elle est disponible. Sinon, un modèle Whisper s’exécute localement sur votre appareil.',
+    'Privacy': 'Confidentialité',
+    'Your settings are stored in this browser.': 'Vos paramètres sont enregistrés dans ce navigateur.',
+
+    // Ajustes > Fuente
+    'Interface font': 'Police de l’interface',
+    'Font used by the interface. The text of your notes is not affected.': 'Police utilisée par l’interface. Le texte de vos notes n’est pas modifié.',
+
+    'Back to notes': 'Retour aux notes',
+    'More formatting options': 'Plus d’options de mise en forme',
+    'Back to settings': 'Retour aux paramètres',
+
+    // Imágenes
+    'Image options': 'Options d’image',
+    'Inline': 'Aligné',
+    'Inline with text': 'Aligné sur le texte',
+    'In front': 'Devant',
+    'In front of text': 'Devant le texte',
+    'Behind': 'Derrière',
+    'Behind text': 'Derrière le texte',
+    'Delete image': 'Supprimer l’image',
+
+    // Ajustes > Esquinas
+    'Corners': 'Coins',
+    'Shape of the sidebar and the note. Square corners also remove the space between them.': 'Forme de la barre latérale et de la note. Les coins droits suppriment également l’espace entre les deux.',
+    'Rounded': 'Arrondis',
+    'Square': 'Carrés',
+
+    // Audio (notas de voz)
+    'Voice note': 'Note vocale',
+    'Recording': 'Enregistrement',
+    'Stop recording': 'Arrêter l’enregistrement',
+    'Cancel recording': 'Annuler l’enregistrement',
+    'Stop and add': 'Arrêter et ajouter',
+    'Delete audio': 'Supprimer l’audio',
+    'Recording is not supported in this browser': 'L’enregistrement audio n’est pas pris en charge par ce navigateur',
+    'Microphone access was denied': 'L’accès au microphone a été refusé',
+    'No microphone was found': 'Aucun microphone détecté',
+    'Could not start recording': 'Impossible de démarrer l’enregistrement',
+    'Play': 'Lecture',
+    'Pause': 'Pause',
+    'Playback speed': 'Vitesse de lecture',
+    'Seek': 'Position de lecture',
+
+    // Escanear texto (OCR)
+    'Scan text from picture': 'Scanner le texte d’une image',
+    'Loading text recognition…': 'Chargement de la reconnaissance de texte…',
+    'Reading text… {n}%': 'Lecture du texte… {n}%',
+    'Text added to the note': 'Texte ajouté à la note',
+    'No text was found in the picture': 'Aucun texte trouvé dans l’image',
+    'Text added, but the reading may be inaccurate. Please review it.': 'Texte ajouté, mais la lecture peut être imprécise. Veuillez le vérifier.',
+    'Could not read the text (check your connection)': 'Impossible de lire le texte (vérifiez votre connexion)',
+
+    // Letra a mano (IA)
+    'Handwriting': 'Écriture manuscrite',
+    'Scan handwriting': 'Scanner l’écriture manuscrite',
+    'Read handwritten notes from a photo with AI. It works well in Spanish and English.': 'Lire des notes manuscrites depuis une photo grâce à l’IA. Fonctionne bien en espagnol et en anglais.',
+    'The photo is sent to Anthropic to be read. Your API key is stored only in this browser: use a key with a spending limit.': 'La photo est envoyée à Anthropic pour lecture. Votre clé API est enregistrée uniquement dans ce navigateur : utilisez une clé avec limite de dépenses.',
+    'API key': 'Clé API',
+    'API key saved in this browser': 'Clé API enregistrée dans ce navigateur',
+    'No API key saved': 'Aucune clé API enregistrée',
+    'Remove API key': 'Supprimer la clé API',
+    'Get an API key': 'Obtenir une clé API',
+    'Add your API key in Settings > Handwriting first': 'Ajoutez d’abord votre clé API dans Paramètres > Écriture manuscrite',
+    'Reading handwriting…': 'Lecture de l’écriture manuscrite…',
+    'No handwriting was found in the picture': 'Aucune écriture manuscrite détectée dans l’image',
+    'Could not open the picture': 'Impossible d’ouvrir l’image',
+    'The API key was rejected. Check it in Settings > Handwriting.': 'La clé API a été rejetée. Vérifiez-la dans Paramètres > Écriture manuscrite.',
+    'Too many requests. Try again in a moment.': 'Trop de requêtes. Réessayez dans un instant.',
+    'Could not read the handwriting ({n})': 'Impossible de lire l’écriture manuscrite ({n})',
+    'Could not connect (check your connection)': 'Connexion impossible (vérifiez votre connexion)',
+    'AI provider': 'Fournisseur d’IA',
+    'Google Gemini (free tier)': 'Google Gemini (offre gratuite)',
+    'Anthropic Claude (paid)': 'Anthropic Claude (payant)',
+    'The photo is sent to Google to be read. On the free tier, Google may use your data to improve its products (check its terms). Your API key is stored only in this browser.': 'La photo est envoyée à Google pour lecture. Avec l’offre gratuite, Google peut utiliser vos données pour améliorer ses produits (consultez ses conditions). Votre clé API est enregistrée uniquement dans ce navigateur.',
+    'The AI service refused to read this picture.': 'Le service d’IA a refusé de lire cette image.',
+
+    'Read the text of a photo and add it to your note. Choose how it is read.': 'Lisez le texte d’une photo et ajoutez-le à votre note. Choisissez comment il est lu.',
+    'Text recognition': 'Reconnaissance de texte',
+    'Local OCR (private, no API)': 'OCR locale (privée, sans API)',
+    'The photo is read on your device and never leaves it. It works well with printed text, but it reads handwriting poorly. The first time it downloads the recognition data.': 'La photo est analysée sur votre appareil et n’en sort jamais. Fonctionne bien avec le texte imprimé, mais lit mal l’écriture manuscrite. Lors de la première utilisation, les données de reconnaissance sont téléchargées.',
+};

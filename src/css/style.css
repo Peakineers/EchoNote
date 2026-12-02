@@ -13,6 +13,6 @@
 @import url('layout/folder-tree.css');
 @import url('bootstrap-bridge.css');
 @import url('components/images.css');
-@import url('layout/mobile.css');
-@import url('corners-panel.css');
+@import url('components/ocr.css');
 @import url('components/audio.css');
+@import url('layout/mobile.css');

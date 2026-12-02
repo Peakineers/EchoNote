@@ -3,13 +3,21 @@
 // y cada idioma solo aporta un diccionario { "texto en inglés": "traducción" }.
 // Para añadir un idioma: crear locales/xx.js y añadirlo a LANGUAGES.
 
+import de from './locales/de.js';
 import es from './locales/es.js';
+import fr from './locales/fr.js';
+import it from './locales/it.js';
+import pl from './locales/pl.js';
 
 const STORAGE_KEY = 'echonotes-language'; // "system" o un código de LANGUAGES
 
 export const LANGUAGES = {
     en: { name: 'English', dict: {} },
+    de: { name: 'Deutsch', dict: de },
     es: { name: 'Español', dict: es },
+    fr: { name: 'Français', dict: fr },
+    it: { name: 'Italiano', dict: it },
+    pl: { name: 'Polski', dict: pl },
 };
 
 const ATTRS = ['aria-label', 'data-tooltip', 'placeholder', 'title'];

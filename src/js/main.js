@@ -12,6 +12,7 @@ import { initI18n } from './i18n/index.js';
 import { initMobile } from './layout/mobile.js';
 import { initImages } from './editor/images.js';
 import { initAudio } from './editor/audio.js';
+import { initHandwriting } from './editor/handwriting.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -209,3 +210,4 @@ initMobile({
 });
 initImages({ editor: main_text});
 initAudio({ editor: main_text, button: document.getElementById('music-btn') });
+initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
