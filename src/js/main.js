@@ -11,6 +11,7 @@ import { initFolderToggle } from './layout/folder-toggle.js';
 import { initI18n } from './i18n/index.js';
 import { initMobile } from './layout/mobile.js';
 import { initImages } from './editor/images.js';
+import { initAudio } from './editor/audio.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -207,3 +208,4 @@ initMobile({
     moreBtn: document.getElementById('toolbar-more-btn'),
 });
 initImages({ editor: main_text});
+initAudio({ editor: main_text, button: document.getElementById('music-btn') });
