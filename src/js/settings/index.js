@@ -12,8 +12,10 @@ import { fontPanel } from './font-panel.js';
 import { ttsPanel } from './tts-panel.js';
 import { languagePanel } from './language-panel.js';
 import { aboutPanel } from './about-panel.js';
+import { handwritingPanel } from './handwriting-panel.js';
 
-const PANELS = [themePanel, languagePanel, fontPanel, ttsPanel, aboutPanel];
+const PANELS = [themePanel, languagePanel, fontPanel, ttsPanel, handwritingPanel, aboutPanel];
+
 
 const MOBILE = '(max-width: 640px)'; // el mismo breakpoint que popup.css y mobile.css
 
@@ -29,6 +31,7 @@ const ICONS = {
     language: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     font: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
     tts: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    handwriting: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
     about: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
 };
 const icon = (id) => (ICONS[id] ? svg(ICONS[id], 'settings-nav-icon') : '');

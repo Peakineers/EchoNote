@@ -177,7 +177,7 @@
     #bulletPoint-btn          { order: 4; }
     #numPoints-btn            { order: 5; }
     #tts-btn                  { order: 6; }
-
+    #handwriting-btn          { order: 7; }
     /* Fila inferior (orden 10+) */
     #bold-btn            { order: 10; }
     #italic-btn          { order: 11; }
@@ -193,7 +193,8 @@
         #highlight-color-dropdown,
         #bulletPoint-btn,
         #numPoints-btn,
-        #tts-btn
+        #tts-btn,
+        #ocr-btn
     ) {
         display: none;
     }
