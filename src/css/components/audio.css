@@ -1,0 +1,303 @@
+/* src/css/components/audio.css
+   Notas de voz: reproductor dentro de la nota y barra que se ve mientras se graba. */
+
+/* ===== Reproductor en la nota ===== */
+.audio-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 360px);
+    margin: 8px 0;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    font-family: var(--ui-font, sans-serif);
+    line-height: normal;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.audio-wrap audio {
+    display: none; /* el sonido lo controla el reproductor propio */
+}
+
+/* Botón de reproducir / pausar */
+.audio-play {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--accent-color);
+    color: var(--main-color);
+}
+
+.audio-play svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* El estado se ve por la forma del icono (play / pausa), no solo por el color */
+.audio-play .i-pause,
+.audio-wrap.playing .audio-play .i-play {
+    display: none;
+}
+
+.audio-wrap.playing .audio-play .i-pause {
+    display: block;
+}
+
+/* Onda: las barras ya reproducidas se rellenan con el color de acento */
+.audio-wave {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    cursor: pointer;
+    touch-action: none;
+    border-radius: 6px;
+    overflow: hidden; /* si no cabe, las barras se recortan en vez de pisar el tiempo */
+}
+
+.audio-bar {
+    flex: 1 1 0;
+    min-width: 2px;
+    max-width: 4px;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--text-main-color) 35%, transparent);
+    transition: background-color 0.15s ease;
+}
+
+.audio-bar.played {
+    background-color: var(--accent-color);
+}
+
+.audio-wave:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 2px;
+}
+
+.audio-time {
+    flex: none;
+    min-width: 2.4em;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* Velocidad */
+.audio-speed {
+    flex: none;
+    min-width: 38px;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, var(--text-main-color) 40%, transparent);
+    border-radius: 999px;
+    color: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.audio-delete {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.audio-delete svg {
+    width: 16px;
+    height: 16px;
+}
+
+.audio-delete:hover {
+    opacity: 1;
+    background-color: var(--main-color);
+}
+
+.audio-play:focus-visible,
+.audio-speed:focus-visible,
+.audio-delete:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 2px;
+}
+
+/* Pantallas estrechas: se esconde la velocidad para que quepa la onda */
+@media (max-width: 380px) {
+    .audio-speed { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audio-bar { transition: none; }
+}
+
+/* ===== Mover el audio por la nota (como una imagen) ===== */
+/* El editor es el contenedor de los audios flotantes (images.css ya lo hace; se repite por si acaso) */
+.main-text {
+    position: relative;
+}
+
+.audio-grip {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 34px;
+    margin-left: -4px;
+    border-radius: 6px;
+    cursor: grab;
+    opacity: 0.6;
+    touch-action: none;
+}
+
+.audio-grip svg {
+    width: 16px;
+    height: 16px;
+}
+
+.audio-grip:hover,
+.audio-grip:focus-visible {
+    opacity: 1;
+}
+
+.audio-grip:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Flotante: sale del flujo del texto y se coloca con left / top (los pone audio.js) */
+.audio-wrap[data-mode="float"] {
+    position: absolute;
+    z-index: 3;
+    margin: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.audio-wrap.moving {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.audio-wrap.moving .audio-grip {
+    cursor: grabbing;
+}
+
+/* Botón para volver a anclarlo al texto: solo cuando está flotando */
+.audio-dock {
+    flex: none;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.audio-wrap[data-mode="float"] .audio-dock {
+    display: flex;
+}
+
+.audio-dock svg {
+    width: 16px;
+    height: 16px;
+}
+
+.audio-dock:hover {
+    opacity: 1;
+    background-color: var(--main-color);
+}
+
+.audio-dock:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 2px;
+}
+
+/* ===== Barra de grabación (junto al botón de audio) ===== */
+.rec-pill {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 999px;
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    font-family: var(--ui-font, sans-serif);
+    font-size: 0.9rem;
+}
+
+.rec-pill[hidden] {
+    display: none;
+}
+
+/* El estado "grabando" se ve por el punto parpadeante, el texto y el tiempo, no solo por el color */
+.rec-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #e5484d;
+    animation: rec-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+}
+
+.rec-time {
+    min-width: 2.5em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.rec-pill button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    color: inherit;
+}
+
+.rec-pill button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.rec-pill .rec-done {
+    background-color: var(--accent-color);
+    color: var(--main-color);
+}
+
+.rec-pill button:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rec-dot { animation: none; }
+}
+
+
