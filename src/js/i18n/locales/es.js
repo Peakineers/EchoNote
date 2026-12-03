@@ -176,4 +176,16 @@ export default {
     'Text recognition': 'Reconocimiento de texto',
     'Local OCR (private, no API)': 'OCR local (privado, sin API)',
     'The photo is read on your device and never leaves it. It works well with printed text, but it reads handwriting poorly. The first time it downloads the recognition data.': 'La foto se lee en tu dispositivo y nunca sale de él. Funciona bien con texto impreso, pero lee mal la letra a mano. La primera vez descarga los datos de reconocimiento.',
+    
+    // Notas y carpetas
+    'Notes': 'Notas',
+    'New note': 'Nueva nota',
+    'New folder': 'Nueva carpeta',
+    'Rename note': 'Renombrar nota',
+    'Rename folder': 'Renombrar carpeta',
+    'Delete note': 'Eliminar nota',
+    'Delete folder': 'Eliminar carpeta',
+    'Click again to delete the folder and its notes': 'Pulsa otra vez para eliminar la carpeta y sus notas',
+    'Storage is full: the latest changes could not be saved': 'Almacenamiento lleno: no se pudieron guardar los últimos cambios',
+    'Drop here to take it out of the folder': 'Suelta aquí para sacarla de la carpeta',
 };

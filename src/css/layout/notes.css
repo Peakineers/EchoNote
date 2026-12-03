@@ -1,0 +1,315 @@
+/* src/css/layout/notes.css
+   Lista de notas y carpetas de la sidebar (la pinta js/notes/notes.js).
+   Importar DESPUÉS de sidebar.css y folder-tree.css: ajusta sus reglas. */
+
+.notes-tree,
+.notes-root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+/* Notas sin carpeta: ocupan todo el ancho */
+.notes-root .note {
+    width: 100%;
+}
+
+/* Sidebar contraída: la lista se oculta como el resto del contenido */
+html[data-sidebar="collapsed"] .notes-tree {
+    display: none;
+}
+
+/* ===== Nombres ===== */
+.item-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+/* ===== Notas ===== */
+.note {
+    gap: 4px;
+}
+
+.note-open {
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.note-open:hover {
+    filter: none; /* el brillo del hover ya lo da la propia nota */
+}
+
+.note-open:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 4px;
+}
+
+/* La nota abierta se ve por el fondo, el contorno y la negrita, no solo por el color */
+.note.active {
+    background-color: var(--sidebar-searchbar-color);
+    outline: 1px solid var(--accent-color);
+    outline-offset: -1px;
+    font-weight: bold;
+}
+
+/* ===== Arrastrar notas entre carpetas ===== */
+.note.dragging {
+    opacity: 0.4;
+}
+
+/* Zona "sin carpeta": vacía no ocupa sitio; al arrastrar una nota desde una carpeta aparece como destino */
+.notes-root:empty {
+    display: none;
+}
+
+.notes-root:empty::before {
+    content: attr(data-label);
+}
+
+.notes-tree.dragging-out .notes-root:empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 2px dashed color-mix(in srgb, var(--text-sidebar-color) 45%, transparent);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* Destino bajo el puntero: contorno de acento (no depende solo del color: es discontinuo y más grueso) */
+.folder.drop-target,
+.notes-root.drop-target {
+    outline: 2px dashed var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.notes-root.drop-target:empty {
+    border-color: var(--accent-color);
+    background-color: var(--sidebar-folder-color);
+}
+
+/* ===== Carpetas ===== */
+/* El margen superior pasa de .folder-title a la cabecera, que ahora también lleva los botones */
+.folder-head {
+    position: relative;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.folder-head .folder-title {
+    margin-top: 0;
+}
+
+.folder-title.renaming {
+    cursor: default;
+}
+
+/* ===== Botones de lápiz y papelera ===== */
+.item-actions {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+/* En la carpeta van a la izquierda de su icono */
+.folder-head .item-actions {
+    position: absolute;
+    top: 50%;
+    right: 38px;
+    transform: translateY(-50%);
+}
+
+.note:hover .item-actions,
+.note:focus-within .item-actions,
+.folder-head:hover .item-actions,
+.folder-head:focus-within .item-actions,
+.item-actions:has(.confirming) {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* En pantallas táctiles no hay hover: se ven siempre */
+@media (hover: none) {
+    .item-actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.item-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 6px;
+    color: inherit;
+}
+
+.item-actions button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.item-actions button:hover {
+    background-color: var(--sidebar-searchbar-color);
+}
+
+.item-actions button:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Confirmar borrado: cambia el icono (papelera -> check) y lleva contorno, no solo color */
+.item-actions .confirming {
+    background-color: var(--sidebar-searchbar-color);
+    outline: 2px solid var(--text-sidebar-color);
+    outline-offset: -2px;
+}
+
+/* ===== Campo para cambiar el nombre ===== */
+.rename-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 4px;
+    border: none;
+    border-bottom: 2px solid var(--accent-color);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+
+.folder-title .rename-input {
+    font-weight: bold;
+}
+
+/* ===== Título de la nota vacío: sigue siendo clicable ===== */
+main > h1:empty {
+    min-height: 1.2em;
+}
+
+/* ===== Aviso de guardado ===== */
+.notes-toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 40;
+    transform: translateX(-50%);
+    max-width: min(360px, calc(100vw - 16px));
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: var(--main-toolbar-scnd-color);
+    color: var(--text-main-color);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    font-family: var(--ui-font, sans-serif);
+    font-size: 0.9rem;
+    line-height: 1.3;
+    pointer-events: none;
+}
+
+.notes-toast[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .item-actions {
+        transition: none;
+    }
+}
+
+/* ===== Menú del clic derecho ===== */
+.ctx-menu {
+    position: fixed;
+    z-index: 60;
+    min-width: 190px;
+    padding: 4px;
+    border-radius: 10px;
+    background-color: var(--sidebar-secondary-color);
+    color: var(--text-sidebar-color);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    font-family: var(--ui-font, sans-serif);
+    font-size: 0.9rem;
+}
+
+.ctx-menu[hidden] {
+    display: none;
+}
+
+.ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.ctx-item svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.ctx-item:hover,
+.ctx-item:focus-visible {
+    background-color: var(--sidebar-searchbar-color);
+    filter: none; /* el brillo global de los botones no hace falta aquí */
+}
+
+.ctx-item:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: -2px;
+}
+
+/* Confirmar borrado: cambia el icono (papelera -> check) y el texto, y lleva contorno, no solo color */
+.ctx-item.confirming {
+    font-weight: bold;
+    background-color: var(--sidebar-searchbar-color);
+    outline: 2px solid var(--text-sidebar-color);
+    outline-offset: -2px;
+}
+
+/* Elemento sobre el que está abierto el menú */
+.note.ctx-target,
+.folder-head.ctx-target .folder-title {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+/* Con ratón, renombrar y eliminar salen con el clic derecho: se quitan los botones de lápiz y papelera.
+   En pantallas táctiles se mantienen (no hay clic derecho). Borra este bloque para tener ambos. */
+@media (hover: hover) and (pointer: fine) {
+    .item-actions {
+        display: none;
+    }
+}

@@ -7,12 +7,12 @@ import { initTTS } from './voice/tts.js';
 import { initSpeech } from './voice/speech-to-text.js';
 import { initSidebarResize } from './layout/sidebar-resize.js';
 import { initSidebarToggle } from './layout/sidebar-toggle.js';
-import { initFolderToggle } from './layout/folder-toggle.js';
 import { initI18n } from './i18n/index.js';
 import { initMobile } from './layout/mobile.js';
 import { initImages } from './editor/images.js';
 import { initAudio } from './editor/audio.js';
 import { initHandwriting } from './editor/handwriting.js';
+import { initNotes } from './notes/notes.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -200,7 +200,6 @@ initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
 });
-initFolderToggle();
 initI18n();
 initMobile({
     sidebar: document.querySelector('.sidebar'),
@@ -211,3 +210,10 @@ initMobile({
 initImages({ editor: main_text});
 initAudio({ editor: main_text, button: document.getElementById('music-btn') });
 initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
+initNotes({
+    tree: document.getElementById('notes-tree'),
+    editor: main_text,
+    title: document.querySelector('main > h1'),
+    addNoteBtn: document.getElementById('add-note-btn'),
+    addFolderBtn: document.getElementById('add-folder-btn'),
+});
