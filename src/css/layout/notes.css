@@ -107,15 +107,29 @@ html[data-sidebar="collapsed"] .notes-tree {
 }
 
 /* ===== Carpetas ===== */
-/* El margen superior pasa de .folder-title a la cabecera, que ahora también lleva los botones */
+/* La cabecera lleva el título y los botones. sidebar.css daba a .folder-title un margen superior de
+   0.5rem: se quita, y el espacio entre carpetas lo marca solo el gap de la lista */
 .folder-head {
     position: relative;
     width: 100%;
-    margin-top: 0.5rem;
 }
 
 .folder-head .folder-title {
     margin-top: 0;
+}
+
+/* Carpeta sin notas: sin flecha (se deja el hueco para que los nombres sigan alineados) y sin desplegar */
+.folder.empty .folder-title > img:first-child {
+    visibility: hidden;
+}
+
+.folder.empty button.folder-title {
+    cursor: default;
+}
+
+/* Una carpeta abierta se separa un poco más de la siguiente; las contraídas quedan juntas */
+.folder:not(.collapsed) + .folder {
+    margin-top: 0.4rem;
 }
 
 .folder-title.renaming {
@@ -312,4 +326,140 @@ main > h1:empty {
     .item-actions {
         display: none;
     }
+}
+
+/* ===== Botón de ordenar y menú de orden ===== */
+/* Con un orden distinto del predeterminado, el botón lleva contorno (no depende solo del color) */
+#sort-btn[data-active] {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.ctx-check {
+    display: flex;
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+/* ===== Botón de papelera: número de notas eliminadas ===== */
+#trash-btn {
+    position: relative;
+}
+
+#trash-btn[data-count]::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    border-radius: 7px;
+    background-color: var(--accent-color);
+    color: var(--main-color);
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 14px;
+    text-align: center;
+}
+
+/* ===== Ventana de la papelera ===== */
+.trash-dialog {
+    --bs-modal-width: 480px;
+}
+
+.trash-body {
+    padding: 20px 24px 24px;
+}
+
+.trash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.trash-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+    line-height: normal;
+}
+
+.trash-close {
+    filter: invert(1) grayscale(100%) brightness(200%); /* la X clara sobre fondo oscuro */
+}
+
+.trash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.trash-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: var(--sidebar-folder-color);
+}
+
+.trash-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.trash-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.trash-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.trash-row button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+    color: inherit;
+}
+
+.trash-row button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.trash-row button:hover {
+    background-color: var(--sidebar-searchbar-color);
+}
+
+.trash-row button:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 1px;
+}
+
+/* Confirmar: cambia el icono (papelera -> check) y lleva contorno, no solo color */
+.trash-row .confirming {
+    background-color: var(--sidebar-searchbar-color);
+    outline: 2px solid var(--text-sidebar-color);
+    outline-offset: -2px;
 }
