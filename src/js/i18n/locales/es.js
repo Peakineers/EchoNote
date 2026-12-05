@@ -188,4 +188,17 @@ export default {
     'Click again to delete the folder and its notes': 'Pulsa otra vez para eliminar la carpeta y sus notas',
     'Storage is full: the latest changes could not be saved': 'Almacenamiento lleno: no se pudieron guardar los últimos cambios',
     'Drop here to take it out of the folder': 'Suelta aquí para sacarla de la carpeta',
+
+    // Ordenar y papelera
+    'Default order': 'Orden predeterminado',
+    'Name (A to Z)': 'Nombre (A-Z)',
+    'Name (Z to A)': 'Nombre (Z-A)',
+    'Last edited (newest first)': 'Última edición (más reciente primero)',
+    'Last edited (oldest first)': 'Última edición (más antigua primero)',
+    'Restore': 'Restaurar',
+    'Delete forever': 'Eliminar para siempre',
+    'Empty trash': 'Vaciar papelera',
+    'Click again to empty the trash': 'Pulsa otra vez para vaciar la papelera',
+    'Trash is empty': 'La papelera está vacía',
+    'Deleted notes stay here until you delete them forever.': 'Las notas eliminadas se quedan aquí hasta que las elimines para siempre.',
 };

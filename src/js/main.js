@@ -216,4 +216,6 @@ initNotes({
     title: document.querySelector('main > h1'),
     addNoteBtn: document.getElementById('add-note-btn'),
     addFolderBtn: document.getElementById('add-folder-btn'),
+    sortBtn: document.getElementById('sort-btn'),
+    trashBtn: document.getElementById('trash-btn'),
 });

@@ -8,16 +8,20 @@
 //     Borrar pide una segunda pulsación para confirmar.
 //   - Una nota nueva se crea en la carpeta de la nota activa (o de la última carpeta tocada).
 //   - Las notas se arrastran a una carpeta, o fuera de ella para dejarlas sin carpeta.
+//   - Botón de ordenar (por nombre o por última edición) y papelera: lo que se elimina va a la
+//     papelera, donde se puede restaurar o eliminar para siempre.
 //   - Los datos se guardan en localStorage (clave echonotes-notes).
 //   - Esta sección es la dueña de contraer / expandir carpetas (ya no se usa folder-toggle.js).
 
-import { t, onLanguageChange } from '../i18n/index.js';
+import { t, onLanguageChange, getLanguage } from '../i18n/index.js';
 import { read, parse, newId } from '../settings/storage.js';
 
 const STORAGE_KEY = 'echonotes-notes';
 const SAVE_DELAY = 400;   // ms tras la última edición antes de guardar
 const CONFIRM_MS = 3000;  // tiempo para confirmar un borrado
 const MAX_NAME = 60;
+const MAX_TRASH = 50;     // la papelera guarda como mucho las 50 últimas notas eliminadas
+const SORTS = ['manual', 'name-asc', 'name-desc', 'edited-desc', 'edited-asc'];
 
 const svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -26,6 +30,7 @@ const PENCIL = svg('<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3
 const TRASH = svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>' +
     '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>');
 const CHECK = svg('<path d="M20 6 9 17l-5-5"/>');
+const UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>');
 
 const icon = (name, cls) =>
     `<img class="sb-icon${cls ? ' ' + cls : ''}" src="assets/${name}.png" alt="" ` +
@@ -79,7 +84,19 @@ function loadData() {
 
     if (!notes.length) notes.push(blankNote(null)); // siempre hay al menos una nota
     const active = notes.some((n) => n.id === saved?.active) ? saved.active : notes[0].id;
-    return { folders, notes, active };
+    const trash = (Array.isArray(saved?.trash) ? saved.trash : [])
+        .filter((n) => n && typeof n.id === 'string')
+        .slice(0, MAX_TRASH)
+        .map((n) => ({
+            id: n.id,
+            folderId: typeof n.folderId === 'string' ? n.folderId : null,
+            folderName: cleanName(n.folderName),
+            title: cleanName(n.title),
+            html: typeof n.html === 'string' ? n.html : '',
+            deletedAt: Number(n.deletedAt) || 0,
+        }));
+    const sort = SORTS.includes(saved?.sort) ? saved.sort : 'manual';
+    return { folders, notes, active, trash, sort };
 }
 
 /**
@@ -89,8 +106,10 @@ function loadData() {
  * @param {HTMLElement} opts.title         el título editable de la nota (h1)
  * @param {HTMLElement} opts.addNoteBtn    botón "Add note"
  * @param {HTMLElement} opts.addFolderBtn  botón "Add folder"
+ * @param {HTMLElement} opts.sortBtn       botón "Sort notes"
+ * @param {HTMLElement} opts.trashBtn      botón "Trash"
  */
-export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
+export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortBtn, trashBtn }) {
     const data = loadData();
     let target = null;        // carpeta donde se crea la próxima nota (null = sin carpeta)
     let renaming = null;      // { type, id, value, fresh } mientras se edita un nombre
@@ -175,6 +194,61 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
         dirty = true;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(flush, SAVE_DELAY);
+    }
+
+    // ---------- Papelera y orden (ayudas) ----------
+    // Lo que se elimina no desaparece: pasa a la papelera con su carpeta de origen
+    function toTrash(note) {
+        const folder = findFolder(note.folderId);
+        data.trash.unshift({
+            id: note.id,
+            folderId: note.folderId,
+            folderName: folder ? folder.name : '',
+            title: note.title,
+            html: note.html,
+            deletedAt: Date.now(),
+        });
+        data.trash.length = Math.min(data.trash.length, MAX_TRASH);
+    }
+
+    function sortedNotes(list) {
+        const arr = [...list];
+        const collator = new Intl.Collator(getLanguage(), { numeric: true, sensitivity: 'base' });
+        const byName = (a, b) => collator.compare(displayName(a.title), displayName(b.title));
+        switch (data.sort) {
+            case 'name-asc': return arr.sort(byName);
+            case 'name-desc': return arr.sort((a, b) => byName(b, a));
+            case 'edited-desc': return arr.sort((a, b) => b.updated - a.updated);
+            case 'edited-asc': return arr.sort((a, b) => a.updated - b.updated);
+            default: return arr; // orden en que se crearon o movieron
+        }
+    }
+
+    // Las carpetas siguen el mismo criterio: por nombre, o por su nota editada más recientemente
+    function sortedFolders() {
+        const arr = [...data.folders];
+        const collator = new Intl.Collator(getLanguage(), { numeric: true, sensitivity: 'base' });
+        const byName = (a, b) => collator.compare(displayName(a.name), displayName(b.name));
+        const stamp = (f) => Math.max(0, ...notesIn(f.id).map((n) => n.updated));
+        switch (data.sort) {
+            case 'name-asc': return arr.sort(byName);
+            case 'name-desc': return arr.sort((a, b) => byName(b, a));
+            case 'edited-desc': return arr.sort((a, b) => stamp(b) - stamp(a));
+            case 'edited-asc': return arr.sort((a, b) => stamp(a) - stamp(b));
+            default: return arr;
+        }
+    }
+
+    // Botón de ordenar marcado si hay un orden activo; botón de papelera con el número de notas
+    trashBtn.dataset.i18nSkip = ''; // este botón gestiona sus propios textos: el traductor no lo toca
+    function syncButtons() {
+        sortBtn.toggleAttribute('data-active', data.sort !== 'manual');
+        const count = data.trash.length;
+        const label = count ? `${t('Trash')} (${count})` : t('Trash');
+        trashBtn.setAttribute('aria-label', label);
+        trashBtn.dataset.tooltip = label;
+        if (count) trashBtn.dataset.count = count > 99 ? '99+' : String(count);
+        else delete trashBtn.dataset.count;
     }
 
     // ---------- Mostrar una nota en el editor ----------
@@ -268,7 +342,10 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
     }
 
     function folderBlock(folder) {
-        const box = el('div', 'folder' + (folder.collapsed ? ' collapsed' : ''));
+        // Una carpeta sin notas no se despliega: no tiene flecha y siempre se ve "abierta"
+        const count = notesIn(folder.id).length;
+        const collapsed = folder.collapsed && count > 0;
+        const box = el('div', 'folder' + (collapsed ? ' collapsed' : '') + (count ? '' : ' empty'));
         box.dataset.folderId = folder.id;
 
         const head = el('div', 'folder-head');
@@ -279,7 +356,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
         const heading = el(isRenaming ? 'div' : 'button', 'folder-title' + (isRenaming ? ' renaming' : ''));
         if (!isRenaming) {
             heading.type = 'button';
-            heading.setAttribute('aria-expanded', String(!folder.collapsed));
+            if (count) heading.setAttribute('aria-expanded', String(!collapsed));
         }
         heading.insertAdjacentHTML('beforeend', icon('CaretDown'));
         heading.append(isRenaming ? renameInput(folder.name) : nameSpan(name));
@@ -287,11 +364,12 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
 
         head.append(heading);
         if (!isRenaming) head.append(actions('folder', folder.id, name, notesIn(folder.id).length));
-        box.append(head, ...notesIn(folder.id).map(noteRow));
+        box.append(head, ...sortedNotes(notesIn(folder.id)).map(noteRow));
         return box;
     }
 
     function render() {
+        syncButtons();
         // Si se estaba escribiendo un nombre, no se pierde lo escrito al repintar
         const typing = tree.querySelector('.rename-input');
         if (typing && renaming) renaming.value = typing.value;
@@ -300,9 +378,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
         // La zona de notas sin carpeta se pinta siempre: vacía, solo se ve mientras se arrastra
         const rootBox = el('div', 'notes-root');
         rootBox.dataset.label = t('Drop here to take it out of the folder');
-        rootBox.append(...notesIn(null).map(noteRow));
+        rootBox.append(...sortedNotes(notesIn(null)).map(noteRow));
         children.push(rootBox);
-        children.push(...data.folders.map(folderBlock));
+        children.push(...sortedFolders().map(folderBlock));
         tree.replaceChildren(...children);
 
         const input = tree.querySelector('.rename-input');
@@ -376,7 +454,8 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
         if (index < 0) return;
         const removed = data.notes[index];
         const wasActive = id === data.active;
-        if (!wasActive) capture();
+        capture(); // la nota activa puede tener cambios sin guardar: se copian antes de enviarla a la papelera
+        toTrash(removed);
         data.notes.splice(index, 1);
         if (!data.notes.length) data.notes.push(blankNote(removed.folderId));
         if (wasActive) {
@@ -391,7 +470,8 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
     function deleteFolder(id) {
         const doomed = new Set(notesIn(id).map((n) => n.id));
         const activeGone = doomed.has(data.active);
-        if (!activeGone) capture();
+        capture();
+        notesIn(id).forEach(toTrash); // antes de quitar la carpeta: así se guarda su nombre
         data.folders = data.folders.filter((f) => f.id !== id);
         data.notes = data.notes.filter((n) => !doomed.has(n.id));
         if (target === id) target = null;
@@ -457,8 +537,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
             const box = heading.closest('.folder');
             const folder = box instanceof HTMLElement ? findFolder(box.dataset.folderId) : null;
             if (!box || !folder) return;
-            folder.collapsed = !folder.collapsed;
             target = folder.id;
+            if (!notesIn(folder.id).length) return; // carpeta vacía: no hay nada que desplegar
+            folder.collapsed = !folder.collapsed;
             box.classList.toggle('collapsed', folder.collapsed);
             heading.setAttribute('aria-expanded', String(!folder.collapsed));
             persist();
@@ -587,6 +668,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
         e.preventDefault();
         cancelConfirm();
         closeMenu();
+        closeSortMenu();
         let x = e.clientX;
         let y = e.clientY;
         if (!x && !y) {
@@ -639,6 +721,260 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
     document.addEventListener('scroll', () => closeMenu(), true);
     window.addEventListener('resize', () => closeMenu());
     window.addEventListener('blur', () => closeMenu());
+
+    // ---------- Botón de ordenar ----------
+    const SORT_LABELS = [
+        ['manual', 'Default order'],
+        ['name-asc', 'Name (A to Z)'],
+        ['name-desc', 'Name (Z to A)'],
+        ['edited-desc', 'Last edited (newest first)'],
+        ['edited-asc', 'Last edited (oldest first)'],
+    ];
+
+    const sortMenu = el('div', 'ctx-menu');
+    sortMenu.hidden = true;
+    sortMenu.dataset.i18nSkip = ''; // los textos ya salen traducidos con t()
+    sortMenu.setAttribute('role', 'menu');
+    document.body.append(sortMenu);
+    sortBtn.setAttribute('aria-haspopup', 'menu');
+    sortBtn.setAttribute('aria-expanded', 'false');
+
+    function buildSortMenu() {
+        sortMenu.replaceChildren(...SORT_LABELS.map(([value, label]) => {
+            const on = data.sort === value;
+            const btn = el('button', 'ctx-item');
+            btn.type = 'button';
+            btn.setAttribute('role', 'menuitemradio');
+            btn.setAttribute('aria-checked', String(on));
+            btn.dataset.sort = value;
+            const mark = el('span', 'ctx-check'); // el elegido se ve por el check, no solo por el color
+            mark.innerHTML = on ? CHECK : '';
+            const text = el('span');
+            text.textContent = t(label);
+            btn.append(mark, text);
+            return btn;
+        }));
+    }
+
+    function closeSortMenu(restoreFocus = false) {
+        if (sortMenu.hidden) return;
+        sortMenu.hidden = true;
+        sortBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) sortBtn.focus({ preventScroll: true });
+    }
+
+    function openSortMenu() {
+        closeMenu();
+        buildSortMenu();
+        sortMenu.hidden = false;
+        sortBtn.setAttribute('aria-expanded', 'true');
+        const r = sortBtn.getBoundingClientRect();
+        const w = sortMenu.offsetWidth;
+        const h = sortMenu.offsetHeight;
+        sortMenu.style.left = Math.max(4, Math.min(r.left, innerWidth - w - 4)) + 'px';
+        sortMenu.style.top = Math.max(4, Math.min(r.bottom + 6, innerHeight - h - 4)) + 'px';
+        sortMenu.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+    }
+
+    sortBtn.addEventListener('click', () => (sortMenu.hidden ? openSortMenu() : closeSortMenu()));
+
+    sortMenu.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('[data-sort]') : null;
+        if (!(btn instanceof HTMLElement)) return;
+        data.sort = btn.dataset.sort;
+        closeSortMenu(true);
+        persist();
+        render();
+    });
+
+    sortMenu.addEventListener('keydown', (e) => {
+        const items = [...sortMenu.querySelectorAll('button')];
+        const i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') items[(i + 1) % items.length].focus();
+        else if (e.key === 'ArrowUp') items[(i - 1 + items.length) % items.length].focus();
+        else if (e.key === 'Home') items[0].focus();
+        else if (e.key === 'End') items[items.length - 1].focus();
+        else if (e.key === 'Escape') closeSortMenu(true);
+        else if (e.key === 'Tab') closeSortMenu();
+        else return;
+        if (e.key !== 'Tab') e.preventDefault();
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+        const node = e.target instanceof Node ? e.target : null;
+        if (!sortMenu.hidden && node && !sortMenu.contains(node) && !sortBtn.contains(node)) closeSortMenu();
+    }, true);
+    document.addEventListener('scroll', () => closeSortMenu(), true);
+    window.addEventListener('resize', () => closeSortMenu());
+    window.addEventListener('blur', () => closeSortMenu());
+
+    // ---------- Papelera ----------
+    // Ventana (modal de Bootstrap, como la de ajustes) con las notas eliminadas: restaurar,
+    // eliminar para siempre o vaciar. Las dos acciones destructivas piden una segunda pulsación.
+    let trashModal = null;
+    let trashEl = null;
+    let trashList = null;
+    let trashEmptyBtn = null;
+    let trashSure = null;  // id de la fila (o "all") que espera la segunda pulsación
+    let trashTimer = null;
+
+    const TRASH_HTML = `
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable trash-dialog">
+          <div class="modal-content settings-menu">
+            <div class="modal-body trash-body">
+              <div class="trash-head">
+                <h2 class="trash-title" id="trash-title">Trash</h2>
+                <button type="button" class="btn-close trash-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <p class="settings-help">Deleted notes stay here until you delete them forever.</p>
+              <div class="trash-list" data-list></div>
+              <button type="button" class="btn btn-secondary w-100 mt-2" data-empty>Empty trash</button>
+            </div>
+          </div>
+        </div>`;
+
+    function trashDate(timestamp) {
+        try {
+            return new Intl.DateTimeFormat(getLanguage(), { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp);
+        } catch {
+            return '';
+        }
+    }
+
+    function resetTrashConfirm() {
+        trashSure = null;
+        clearTimeout(trashTimer);
+    }
+
+    function askTrash(key) {
+        trashSure = key;
+        clearTimeout(trashTimer);
+        trashTimer = setTimeout(() => {
+            trashSure = null;
+            renderTrash();
+        }, CONFIRM_MS);
+        renderTrash();
+        if (key !== 'all') trashList.querySelector(`[data-trash="delete"][data-id="${key}"]`)?.focus();
+    }
+
+    function trashButton(action, id, label, tip, svgIcon, sure = false) {
+        const btn = el('button', sure ? 'confirming' : '');
+        btn.type = 'button';
+        btn.dataset.trash = action;
+        btn.dataset.id = id;
+        btn.setAttribute('aria-label', label);
+        btn.dataset.tooltip = tip;
+        btn.innerHTML = svgIcon;
+        return btn;
+    }
+
+    function trashRow(item) {
+        const name = displayName(item.title);
+        const row = el('div', 'trash-row');
+
+        const info = el('div', 'trash-info');
+        const label = el('span', 'trash-name');
+        label.dataset.i18nSkip = '';
+        label.textContent = name;
+        const meta = el('span', 'trash-meta');
+        meta.dataset.i18nSkip = '';
+        meta.textContent = [trashDate(item.deletedAt), item.folderName].filter(Boolean).join(' · ');
+        info.append(label, meta);
+
+        const sure = trashSure === item.id;
+        const del = t(sure ? 'Click again to delete' : 'Delete forever');
+        row.append(
+            info,
+            trashButton('restore', item.id, `${t('Restore')}: ${name}`, t('Restore'), UNDO),
+            trashButton('delete', item.id, sure ? del : `${del}: ${name}`, del, sure ? CHECK : TRASH, sure),
+        );
+        return row;
+    }
+
+    function renderTrash() {
+        const rows = data.trash.map(trashRow);
+        if (!rows.length) {
+            const empty = el('p', 'settings-help');
+            empty.textContent = t('Trash is empty');
+            rows.push(empty);
+        }
+        trashList.replaceChildren(...rows);
+        trashEmptyBtn.disabled = !data.trash.length;
+        trashEmptyBtn.classList.toggle('confirming', trashSure === 'all');
+        trashEmptyBtn.textContent = t(trashSure === 'all' ? 'Click again to empty the trash' : 'Empty trash');
+    }
+
+    function restoreFromTrash(id) {
+        const index = data.trash.findIndex((n) => n.id === id);
+        if (index < 0) return;
+        const [item] = data.trash.splice(index, 1);
+        capture();
+        data.notes.push({
+            id: item.id,
+            folderId: findFolder(item.folderId) ? item.folderId : null, // si su carpeta ya no existe, vuelve sin carpeta
+            title: item.title,
+            html: item.html,
+            updated: Date.now(),
+        });
+        persist();
+        render();
+        renderTrash();
+    }
+
+    function removeFromTrash(id) {
+        data.trash = data.trash.filter((n) => n.id !== id);
+        resetTrashConfirm();
+        persist();
+        syncButtons();
+        renderTrash();
+    }
+
+    function ensureTrash() {
+        if (trashEl) return;
+        trashEl = el('div', 'modal fade');
+        trashEl.tabIndex = -1;
+        trashEl.setAttribute('aria-labelledby', 'trash-title');
+        trashEl.innerHTML = TRASH_HTML;
+        document.body.append(trashEl);
+        trashList = trashEl.querySelector('[data-list]');
+        trashEmptyBtn = trashEl.querySelector('[data-empty]');
+        trashModal = new window.bootstrap.Modal(trashEl);
+
+        trashEl.addEventListener('click', (e) => {
+            const btn = e.target instanceof Element ? e.target.closest('[data-trash]') : null;
+            if (!(btn instanceof HTMLElement)) return;
+            const { trash: action, id } = btn.dataset;
+            if (action === 'restore') restoreFromTrash(id);
+            else if (trashSure === id) removeFromTrash(id);
+            else askTrash(id);
+        });
+
+        trashEmptyBtn.addEventListener('click', () => {
+            if (trashSure !== 'all') return askTrash('all');
+            data.trash = [];
+            resetTrashConfirm();
+            persist();
+            syncButtons();
+            renderTrash();
+        });
+
+        trashEl.addEventListener('show.bs.modal', () => {
+            resetTrashConfirm();
+            renderTrash();
+        });
+        trashEl.addEventListener('hidden.bs.modal', () => {
+            resetTrashConfirm();
+            trashBtn.focus();
+        });
+    }
+
+    trashBtn.setAttribute('aria-haspopup', 'dialog');
+    trashBtn.addEventListener('click', () => {
+        closeMenu();
+        closeSortMenu();
+        ensureTrash();
+        trashModal.show();
+    });
 
     // ---------- Arrastrar notas entre carpetas ----------
     // Soltar sobre una carpeta (cabecera o sus notas) la mete en ella; soltar en cualquier otro sitio
@@ -764,7 +1100,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn }) {
 
     onLanguageChange(() => {
         closeMenu();
+        closeSortMenu();
         render();
+        if (trashEl) renderTrash();
     });
 
     // ---------- Inicio ----------

@@ -1,1 +1,19 @@
+# Dependencias y compilación web/escritorio
 node_modules/
+dist-electron/
+www/
+
+# Salidas y caché de Android (si no están ya ignoradas en android/.gitignore)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+
+# Entorno y logs comunes
+.env
+.env.*
+*.log
+.DS_Store

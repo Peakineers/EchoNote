@@ -1,5 +1,62 @@
 {
+  "name": "echonotes",
+  "productName": "EchoNotes",
+  "version": "1.0.0",
+  "description": "A note-taking app with text formatting, voice dictation and read aloud.",
+  "author": "EchoNotes",
+  "main": "electron/main.js",
+  "scripts": {
+  "start": "electron .",
+  "dist": "electron-builder",
+  "dist:win": "electron-builder --win",
+  "dist:mac": "electron-builder --mac",
+  "dist:linux": "electron-builder --linux",
+  "build:web": "node scripts/build-web.js",
+  "android": "node scripts/build-web.js && cap sync android && cap open android"
+  },
   "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
     "bootstrap": "^5.3.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.echonotes.app",
+    "productName": "EchoNotes",
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "package.json",
+      "!node_modules/bootstrap/scss/**",
+      "!node_modules/bootstrap/js/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "EchoNotes uses the microphone for dictation and voice notes."
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    }
   }
 }
