@@ -7,7 +7,9 @@
 import { createWhisperEngine } from './whisper-engine.js';
 import { getLanguage } from '../i18n/index.js';
 
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+// En las apps (Electron / Capacitor) el reconocimiento nativo no funciona: se usa Whisper en local
+const IN_APP = Boolean(window.desktop || window.Capacitor?.isNativePlatform?.());
+const SpeechRecognition = IN_APP ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
 
 // Errores del reconocimiento nativo que no tiene sentido reintentar
 const FATAL = {

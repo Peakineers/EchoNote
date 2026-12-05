@@ -64,6 +64,17 @@
         display: none;
     }
 
+    /* La lista ocupa toda la pantalla: no hay barra que contraer, así que sobra la hamburguesa */
+    .btn-menu {
+        display: none;
+    }
+
+    /* La fila de botones ocupa todo el ancho, igual que la barra de búsqueda
+       (sidebar-resize.css le calcula el ancho a partir del 16vw de escritorio) */
+    .sidebar-btns {
+        width: 100%;
+    }
+
     /* ===== Pantalla 2: nota ===== */
     main {
         position: relative;
@@ -115,7 +126,7 @@
 
     /* ===== Barra de formato: fija abajo, en dos filas =====
        Fila inferior (siempre): negrita, cursiva, subrayado, color, audio, dictado, "más".
-       Fila superior (al pulsar ⋮): fuente, tamaño, resaltado, listas, imagen y lectura. */
+       Fila superior (al pulsar ⋮): fuente, tamaño, resaltado, listas, lectura y escaneo de texto. */
     .main-toolbar {
         position: fixed;
         /* Alineada con la tarjeta de la nota: mismo margen exterior y mismas esquinas inferiores */
@@ -177,6 +188,7 @@
     #bulletPoint-btn          { order: 4; }
     #numPoints-btn            { order: 5; }
     #tts-btn                  { order: 6; }
+    #ocr-btn                  { order: 7; }
     #handwriting-btn          { order: 7; }
     /* Fila inferior (orden 10+) */
     #bold-btn            { order: 10; }
@@ -194,7 +206,8 @@
         #bulletPoint-btn,
         #numPoints-btn,
         #tts-btn,
-        #ocr-btn
+        #ocr-btn,
+        #handwriting-btn
     ) {
         display: none;
     }
