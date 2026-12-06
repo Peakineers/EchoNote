@@ -15,6 +15,7 @@
 
 import { t, onLanguageChange, getLanguage } from '../i18n/index.js';
 import { read, parse, newId } from '../settings/storage.js';
+import { stopSpeaking } from '../voice/tts.js';
 
 const STORAGE_KEY = 'echonotes-notes';
 const SAVE_DELAY = 400;   // ms tras la última edición antes de guardar
@@ -254,7 +255,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     // ---------- Mostrar una nota en el editor ----------
     function showNote(note) {
         editor.querySelectorAll('audio').forEach((a) => a.pause());
-        window.speechSynthesis?.cancel();
+        stopSpeaking();
         title.textContent = note.title;
         editor.innerHTML = sanitize(note.html);
         editor.scrollTop = 0;

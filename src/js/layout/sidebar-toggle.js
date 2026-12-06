@@ -5,8 +5,11 @@
 import { t, onLanguageChange } from '../i18n/index.js';
 
 const STORAGE_KEY = 'echonotes-sidebar-collapsed';
+const MOBILE = '(max-width: 640px)';
 
 function read() {
+    // En la vista móvil la lista ocupa toda la pantalla y no hay hamburguesa: nunca contraída
+    if (matchMedia(MOBILE).matches) return false;
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved === null) return matchMedia('(max-width: 768px)').matches;
@@ -58,7 +61,19 @@ export function initSidebarToggle({ button, sidebar }) {
     }
 
     // El script del <head> ya pudo aplicar el estado guardado antes de pintar
-    if (read() && !isCollapsed()) root.dataset.sidebar = 'collapsed';
+    if (read()) {
+    root.dataset.sidebar = 'collapsed';
+    } else if (matchMedia(MOBILE).matches) {
+        delete root.dataset.sidebar; // por si el script del <head> lo aplicó
+    }
+
+    // Si se gira el móvil o cambia el ancho, se recalcula
+    matchMedia(MOBILE).addEventListener('change', (e) => {
+        if (e.matches) {
+            delete root.dataset.sidebar;
+            document.dispatchEvent(new Event('sidebar-toggle'));
+        }
+    });
     syncButton();
     onLanguageChange(syncButton);
 
