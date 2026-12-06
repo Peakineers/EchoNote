@@ -32,16 +32,26 @@
 }
 
 @media (max-width: 640px) {
+    html[data-sidebar="collapsed"] .sidebar-logo > img,
+    html[data-sidebar="collapsed"] .sidebar-logo > .app-logo,
+    html[data-sidebar="collapsed"] .sidebar-logo p,
+    html[data-sidebar="collapsed"] .search-bar,
+    html[data-sidebar="collapsed"] .sidebar-btns,
+    html[data-sidebar="collapsed"] .folder,
+    html[data-sidebar="collapsed"] .plus {
+        display: revert;
+    }
+    html[data-sidebar="collapsed"] .notes-tree { display: flex; }
+    html[data-sidebar="collapsed"] { --sidebar-col: 100%; }
 
     /* Margen exterior igual que en escritorio (.5rem), o mayor si hay notch / barra del sistema:
        así las tarjetas (sidebar y nota) conservan sus esquinas redondeadas de 20px. */
     :root {
-        --pad-top: max(0.5rem, env(safe-area-inset-top, 0px));
-        --pad-right: max(0.5rem, env(safe-area-inset-right, 0px));
-        --pad-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-        --pad-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    --pad-top: max(0.5rem, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --pad-right: max(0.5rem, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+    --pad-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    --pad-left: max(0.5rem, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     }
-
     /* ===== Estructura: una sola columna, una pantalla a la vez ===== */
     body {
         display: block;
@@ -280,19 +290,18 @@
        Sin .is-detail se ve la lista (Theme, Language...); con .is-detail, solo la sección
        elegida con una flecha para volver a la lista. */
     .settings-dialog {
-        --bs-modal-margin: 0.5rem;
+        --bs-modal-margin: 0;
         --bs-modal-width: 100%;
-        max-width: calc(100% - 1rem);
-        margin: 0.5rem;
+        max-width: none;
+        margin: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
     }
 
     .settings-body {
-        position: relative; /* la X y la flecha de volver se colocan respecto a la ventana */
-        height: calc(100dvh - 1rem);
+        position: relative;
+        height: calc(100dvh - var(--pad-top) - var(--pad-bottom));
         grid-template-columns: 1fr;
         grid-template-rows: minmax(0, 1fr);
     }
-
     .settings-content {
         position: static;
         padding: 20px 16px 24px;
@@ -393,5 +402,36 @@
     .settings-back:focus-visible {
         outline: 2px solid #4d9fff;
         outline-offset: 1px;
+    }
+    .trash-dialog {
+    margin-top: var(--pad-top);
+    margin-bottom: var(--pad-bottom);
+    }
+}
+/* Táctil: sin retardo de toque y sin resaltado gris del navegador */
+button, [role="button"], .note, .folder-title {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+    /* El hover no existe al tocar: se quita para que no se quede pegado */
+    button:hover, .note:hover, .folder-title:hover { filter: none; }
+
+    button, .note, .folder-title {
+        transition: background-color 0.1s ease, transform 0.1s ease, filter 0.1s ease;
+    }
+
+    /* Feedback inmediato al pulsar */
+    button:active, .note:active, .folder-title:active {
+        transform: scale(0.94);
+        filter: brightness(1.4);
+    }
+
+    /* Los botones de la barra son transparentes: el brillo no se ve, se pinta fondo */
+    .main-toolbar button:active,
+    .btn-back:active,
+    .settings-back:active {
+        background-color: color-mix(in srgb, var(--text-main-color) 22%, transparent);
     }
 }

@@ -6,15 +6,16 @@
   "author": "EchoNotes",
   "main": "electron/main.js",
   "scripts": {
-  "start": "electron .",
-  "dist": "electron-builder",
-  "dist:win": "electron-builder --win",
-  "dist:mac": "electron-builder --mac",
-  "dist:linux": "electron-builder --linux",
-  "build:web": "node scripts/build-web.js",
-  "android": "node scripts/build-web.js && cap sync android && cap open android"
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "build:web": "node scripts/build-web.js",
+    "android": "node scripts/build-web.js && cap sync android && cap open android"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^9.1.0",
     "@capacitor/core": "^9.1.0",
     "bootstrap": "^5.3.9"

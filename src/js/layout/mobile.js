@@ -2,6 +2,7 @@
 // Versión móvil: dos pantallas (lista de notas y editor) y la barra de formato plegable.
 // Los estilos están en css/layout/mobile.css y solo actúan bajo el breakpoint de abajo
 // (el mismo que usa popup.css). html[data-view="note"] muestra el editor; sin él, la lista.
+import { stopSpeaking } from '../voice/tts.js';
 
 const MOBILE = '(max-width: 640px)';
 
@@ -37,7 +38,7 @@ export function initMobile({ sidebar, backBtn, toolbar, moreBtn }) {
     }
 
     function closeNote() {
-        speechSynthesis?.cancel(); // si se estaba leyendo en voz alta, se para
+        stopSpeaking();
         setView('list');
         opener?.focus({ preventScroll: true });
     }

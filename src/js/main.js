@@ -33,6 +33,11 @@ const DEFAULT_SIZE = 11;
 // El input de tamaño le quita el foco al editor, así que guardamos la selección
 let savedRange = null;
 
+if (window.Capacitor?.getPlatform?.() === 'android') {
+    document.documentElement.style.setProperty('--android-top', '28px');
+    document.documentElement.style.setProperty('--android-bottom', '24px');
+}
+
 document.addEventListener('selectionchange', () => {
     const sel = window.getSelection();
     if (sel.rangeCount && main_text.contains(sel.anchorNode)) {
