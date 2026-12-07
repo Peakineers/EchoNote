@@ -13,6 +13,7 @@ import { initImages } from './editor/images.js';
 import { initAudio } from './editor/audio.js';
 import { initHandwriting } from './editor/handwriting.js';
 import { initNotes } from './notes/notes.js';
+import { initHandwritingPad } from './editor/handwriting-pad.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -33,10 +34,6 @@ const DEFAULT_SIZE = 11;
 // El input de tamaño le quita el foco al editor, así que guardamos la selección
 let savedRange = null;
 
-if (window.Capacitor?.getPlatform?.() === 'android') {
-    document.documentElement.style.setProperty('--android-top', '28px');
-    document.documentElement.style.setProperty('--android-bottom', '24px');
-}
 
 document.addEventListener('selectionchange', () => {
     const sel = window.getSelection();
@@ -214,7 +211,11 @@ initMobile({
 });
 initImages({ editor: main_text});
 initAudio({ editor: main_text, button: document.getElementById('music-btn') });
-initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
+const handwriting = initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
+initHandwritingPad({
+    button: document.getElementById('handwriting-pad-btn'),
+    onSubmit: handwriting.scan,
+});
 initNotes({
     tree: document.getElementById('notes-tree'),
     editor: main_text,

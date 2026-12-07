@@ -201,4 +201,11 @@ export default {
     'Click again to empty the trash': 'Pulsa otra vez para vaciar la papelera',
     'Trash is empty': 'La papelera está vacía',
     'Deleted notes stay here until you delete them forever.': 'Las notas eliminadas se quedan aquí hasta que las elimines para siempre.',
+        // Escribir a mano
+    'Write by hand': 'Escribir a mano',
+    'Write here with your finger or a pen': 'Escribe aquí con el dedo o un lápiz',
+    'Transcribe': 'Transcribir',
+    'Undo': 'Deshacer',
+    'Clear': 'Borrar todo',
+    'Cancel': 'Cancelar',
 };

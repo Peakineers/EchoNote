@@ -8,3 +8,10 @@ npm install @capacitor/core @capacitor/android
 npm install -D @capacitor/cli
 
 npm run android
+
+android/gradle.properties
+org.gradle.java.home=C:/Program Files/Android/Android Studio/jbr
+
+cd android
+.\gradlew --stop
+cd ..

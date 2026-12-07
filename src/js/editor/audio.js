@@ -393,7 +393,7 @@ export function initAudio({ editor, button }) {
         // ...y se le suma su ancho, si no la onda se aprieta y se monta sobre el tiempo
         const dock = wrap.querySelector('.audio-dock');
         const gap = parseFloat(getComputedStyle(wrap).columnGap) || 0;
-        wrap.style.width = (r.width + dock.offsetWidth + gap) + 'px';
+        wrap.style.width = Math.min(r.width + dock.offsetWidth + gap, editor.clientWidth) + 'px';
     }
 
     function dockWrap(wrap) {
@@ -402,11 +402,19 @@ export function initAudio({ editor, button }) {
     }
 
     function moveWrap(wrap, left, top) {
-        const maxLeft = Math.max(0, editor.clientWidth - wrap.offsetWidth);
+        const maxLeft = Math.max(0, editor.clientWidth - 60); // siempre queda visible un trozo
         wrap.style.left = clamp(left, 0, maxLeft) + 'px';
         wrap.style.top = Math.max(0, top) + 'px';
     }
 
+    // Android: la pulsación larga abre el menú / selección y cancela el arrastre
+    editor.addEventListener('contextmenu', (e) => {
+        if (e.target instanceof Element && e.target.closest('.audio-grip')) e.preventDefault();
+    });
+    // touchstart no pasivo: impide que el navegador empiece a hacer scroll o seleccionar
+    editor.addEventListener('touchstart', (e) => {
+        if (e.target instanceof Element && e.target.closest('.audio-grip')) e.preventDefault();
+    }, { passive: false });
     editor.addEventListener('pointerdown', (e) => {
         const grip = e.target instanceof Element ? e.target.closest('.audio-grip') : null;
         const wrap = grip?.closest('.audio-wrap');
