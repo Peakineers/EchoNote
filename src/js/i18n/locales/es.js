@@ -208,4 +208,22 @@ export default {
     'Undo': 'Deshacer',
     'Clear': 'Borrar todo',
     'Cancel': 'Cancelar',
+        // Tema automático
+    'Change theme with ambient light': 'Cambiar el tema según la luz',
+    'Light theme in bright places, dark theme in dim ones.': 'Tema claro con mucha luz y tema oscuro con poca.',
+    'Not available on this device': 'No disponible en este dispositivo',
+    'Could not read the light sensor': 'No se pudo leer el sensor de luz',
+        // Sensores
+    'Sensors': 'Sensores',
+    "Options that react to your device's sensors.": 'Opciones que reaccionan a los sensores del dispositivo.',
+    'Vibrate when you tap': 'Vibrar al pulsar',
+    'A short vibration confirms each tap on a button.': 'Una vibración corta confirma cada pulsación.',
+    'Shake to undo': 'Agitar para deshacer',
+    'Shake the phone while writing to undo the last change.': 'Agita el móvil mientras escribes para deshacer el último cambio.',
+    'High contrast in bright light': 'Alto contraste con mucha luz',
+    'In direct sunlight the text gets bolder and the contrast higher.': 'Con sol directo el texto se vuelve más grueso y sube el contraste.',
+    'Warm colors in the dark': 'Colores cálidos en la oscuridad',
+    'With very little light the screen turns warmer and dimmer.': 'Con muy poca luz la pantalla se vuelve más cálida y tenue.',
+    'Could not start this sensor': 'No se pudo iniciar este sensor',
+    'Last change undone': 'Último cambio deshecho',
 };

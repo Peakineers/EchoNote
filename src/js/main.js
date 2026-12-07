@@ -14,6 +14,7 @@ import { initAudio } from './editor/audio.js';
 import { initHandwriting } from './editor/handwriting.js';
 import { initNotes } from './notes/notes.js';
 import { initHandwritingPad } from './editor/handwriting-pad.js';
+import { initSensors } from './settings/sensors.js';
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -225,3 +226,4 @@ initNotes({
     sortBtn: document.getElementById('sort-btn'),
     trashBtn: document.getElementById('trash-btn'),
 });
+safe('sensors', () => initSensors({ editor: main_text }));

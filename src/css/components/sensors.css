@@ -1,0 +1,72 @@
+/* src/css/components/sensors.css
+   Efectos de Ajustes > Sensors. Los activa sensors.js con atributos en <html>. */
+
+/* ===== Mucha luz: más contraste y letra más gruesa ===== */
+/* light-dark() elige negro o blanco puros según el esquema de color del tema (claro u oscuro) */
+@supports (color: light-dark(#000, #fff)) {
+    html[data-sun] {
+        --main-color: light-dark(#fff, #000) !important;
+        --text-main-color: light-dark(#000, #fff) !important;
+    }
+}
+
+/* Engrosar el trazo funciona con cualquier fuente (las que no tienen negrita no cambian con font-weight) */
+html[data-sun] .main-text,
+html[data-sun] main > h1,
+html[data-sun] .note,
+html[data-sun] .folder-title,
+html[data-sun] .settings-menu {
+    -webkit-text-stroke-width: 0.35px;
+}
+
+/* Los textos atenuados se pierden con sol */
+html[data-sun] .settings-help,
+html[data-sun] .settings-nav-title,
+html[data-sun] .trash-meta {
+    opacity: 1;
+}
+
+html[data-sun] .note,
+html[data-sun] .folder-title,
+html[data-sun] .main-toolbar button {
+    outline: 1px solid color-mix(in srgb, currentColor 70%, transparent);
+    outline-offset: -1px;
+}
+
+/* ===== Poca luz: tono cálido y más tenue ===== */
+/* Una capa que multiplica un naranja suave sobre todo: quita azul sin tocar ningún tema.
+   Oculta (visibility) cuando no se usa, para que no cueste nada. */
+html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: rgb(255 165 90 / 0.4);
+    mix-blend-mode: multiply;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+
+html[data-night]::after {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 1.2s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::after,
+    html[data-night]::after {
+        transition: none;
+    }
+}
+
+/* ===== Aviso (usa .notes-toast) y casillas ===== */
+.sensor-toast {
+    top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + 16px);
+}
+
+.settings-menu .form-check-input[type="checkbox"] {
+    border-radius: 6px;
+}

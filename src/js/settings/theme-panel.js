@@ -3,7 +3,11 @@
 // init() también aplica el tema guardado al arrancar la app.
 
 import { read, write, parse, newId } from './storage.js';
+import {
+    lightSensorSupported, isAutoThemeOn, setAutoThemeOn, enableAutoTheme, disableAutoTheme,
+} from './light-sensor.js';
 
+let autoTheme = null; // "light" | "dark" mientras el tema automático manda; null = el elegido por el usuario
 const THEME_KEY = 'echonotes-theme';           // tema activo: "system", "dark", "custom:<id>"...
 const THEMES_KEY = 'echonotes-custom-themes';  // lista de temas personalizados
 const CUSTOM_CSS_KEY = 'echonotes-custom-css'; // variables del tema activo; las lee el script del <head>
@@ -205,20 +209,6 @@ function applyCustom(colors) {
     updateLogo();
 }
 
-function applyTheme(active, themes) {
-    const root = document.documentElement;
-    clearCustom();
-    if (active === 'system') {
-        delete root.dataset.theme;
-    } else if (active.startsWith(CUSTOM_PREFIX)) {
-        root.dataset.theme = 'custom';
-        const theme = themes.find((t) => CUSTOM_PREFIX + t.id === active);
-        if (theme) applyCustom(theme.colors);
-    } else {
-        root.dataset.theme = active;
-    }
-    updateLogo();
-}
 
 // Colores del tema que se está viendo ahora, para empezar un tema nuevo desde ahí
 function readCurrentColors() {
@@ -238,6 +228,11 @@ export const themePanel = {
     html() {
         return `
         <h2>Theme</h2>
+                <label class="form-check settings-option d-flex align-items-center gap-2 mb-1 ps-2">
+            <input class="form-check-input m-0 float-none flex-shrink-0" type="checkbox" data-auto-light>
+            <span>Change theme with ambient light</span>
+        </label>
+        <p class="settings-help px-2" data-auto-help>Light theme in bright places, dark theme in dim ones.</p>
         <div role="group" aria-label="Theme" data-list></div>
 
         <button type="button" class="btn btn-secondary w-100 text-start mt-2" data-new>New custom theme</button>
@@ -279,6 +274,47 @@ export const themePanel = {
         const warning = root.querySelector('.settings-warning');
         const duplicateBtn = root.querySelector('[data-duplicate]');
         const deleteBtn = root.querySelector('[data-delete]');
+                const autoBox = root.querySelector('[data-auto-light]');
+        const autoHelp = root.querySelector('[data-auto-help]');
+        const AUTO_HELP = autoHelp.textContent;
+
+        let fadeTimer = null;
+        const onAuto = (name) => {
+            const root = document.documentElement;
+            // Se activa la transición justo antes de cambiar y se quita al terminar
+            root.classList.add('theme-fading');
+            clearTimeout(fadeTimer);
+            fadeTimer = setTimeout(() => root.classList.remove('theme-fading'), 1000);
+            autoTheme = name;
+            applyTheme(active, themes);
+        };
+        async function turnAutoOn() {
+            const ok = await enableAutoTheme(onAuto);
+            autoBox.checked = ok;
+            setAutoThemeOn(ok);
+            autoHelp.textContent = ok ? AUTO_HELP : 'Could not read the light sensor';
+            return ok;
+        }
+
+        if (!lightSensorSupported) {
+            autoBox.disabled = true;
+            autoHelp.textContent = 'Not available on this device';
+        } else if (isAutoThemeOn()) {
+            autoBox.checked = true;
+            turnAutoOn();
+        }
+
+        autoBox.addEventListener('change', async () => {
+            if (autoBox.checked) {
+                await turnAutoOn();
+            } else {
+                setAutoThemeOn(false);
+                autoHelp.textContent = AUTO_HELP;
+                await disableAutoTheme();
+                autoTheme = null;
+                applyTheme(active, themes);
+            }
+        });
         let deleteTimer = null;
         let editingId = null; // id del tema personalizado cuyo editor está abierto (null = cerrado)
 
@@ -390,7 +426,7 @@ export const themePanel = {
             if (e.target.dataset.key) {
                 theme.colors[e.target.dataset.key] = e.target.value.toLowerCase();
                 saveThemes();
-                applyCustom(theme.colors);
+                if (!autoTheme) applyCustom(theme.colors);
                 showWarnings(theme.colors);
             } else if (e.target === nameInput) {
                 theme.name = nameInput.value.slice(0, 24);
@@ -463,3 +499,18 @@ export const themePanel = {
         };
     },
 };
+function applyTheme(active, themes) {
+    const root = document.documentElement;
+    const effective = autoTheme ?? active;
+    clearCustom();
+    if (effective === 'system') {
+        delete root.dataset.theme;
+    } else if (effective.startsWith(CUSTOM_PREFIX)) {
+        root.dataset.theme = 'custom';
+        const theme = themes.find((t) => CUSTOM_PREFIX + t.id === effective);
+        if (theme) applyCustom(theme.colors);
+    } else {
+        root.dataset.theme = effective;
+    }
+    updateLogo();
+}
