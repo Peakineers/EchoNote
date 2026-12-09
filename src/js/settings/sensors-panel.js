@@ -3,15 +3,15 @@
 // Reutiliza .settings-option y .settings-help de los otros paneles.
 
 import {
-    isOn, setFeature, haptic, hapticsSupported, shakeSupported, lightSensorSupported,
+    isOn, setFeature, shakeSupported, lightSensorSupported, lockSupported,
 } from './sensors.js';
 
 // [id, texto, ayuda, ¿disponible?]
 const ROWS = [
-    ['haptics', 'Vibrate when you tap', 'A short vibration confirms each tap on a button.', hapticsSupported],
     ['shake', 'Shake to undo', 'Shake the phone while writing to undo the last change.', shakeSupported],
     ['sun', 'High contrast in bright light', 'In direct sunlight the text gets bolder and the contrast higher.', lightSensorSupported],
     ['night', 'Warm colors in the dark', 'With very little light the screen turns warmer and dimmer.', lightSensorSupported],
+        ['lock', 'Lock the app with fingerprint or face', 'Asks for your fingerprint, face or phone PIN when you open the app or come back after 30 seconds.', lockSupported],
 ];
 
 export const sensorsPanel = {

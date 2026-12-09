@@ -13,7 +13,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(BiometricPlugin.class);
         registerPlugin(LightSensorPlugin.class);
+        registerPlugin(ShakePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Que la app use también la zona de la cámara (notch) en vez de dejar una franja negra

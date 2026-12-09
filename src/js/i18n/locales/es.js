@@ -226,4 +226,11 @@ export default {
     'With very little light the screen turns warmer and dimmer.': 'Con muy poca luz la pantalla se vuelve más cálida y tenue.',
     'Could not start this sensor': 'No se pudo iniciar este sensor',
     'Last change undone': 'Último cambio deshecho',
+        'Nothing to undo': 'No hay nada que deshacer',
+            // Bloqueo
+    'Lock the app with fingerprint or face': 'Bloquear la app con huella o cara',
+    'Asks for your fingerprint, face or phone PIN when you open the app or come back after 30 seconds.': 'Pide tu huella, cara o el PIN del móvil al abrir la app o volver tras 30 segundos.',
+    'Unlock EchoNotes': 'Desbloquear EchoNotes',
+    'EchoNotes is locked': 'EchoNotes está bloqueada',
+    'Unlock': 'Desbloquear',
 };
