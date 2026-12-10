@@ -16,15 +16,22 @@ import static androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTI
 
 @CapacitorPlugin(name = "Biometric")
 public class BiometricPlugin extends Plugin {
-
-    // Android 11+: huella/cara o, si falla, PIN/patrón. Antes: solo biometría.
-    private int authenticators() {
-        return Build.VERSION.SDK_INT >= 30 ? (BIOMETRIC_STRONG | DEVICE_CREDENTIAL) : BIOMETRIC_WEAK;
+        // mode "strong": solo biometría fuerte (normalmente huella). "any": también débil (cara).
+    // Android 11+: con PIN/patrón como alternativa. Antes: solo biometría.
+    private int authenticators(String mode) {
+        boolean strong = "strong".equals(mode);
+        int bio = strong
+            ? BiometricManager.Authenticators.BIOMETRIC_STRONG
+            : BiometricManager.Authenticators.BIOMETRIC_WEAK;
+        return Build.VERSION.SDK_INT >= 30
+            ? (bio | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            : bio;
     }
 
     @PluginMethod
     public void isAvailable(PluginCall call) {
-        int result = BiometricManager.from(getContext()).canAuthenticate(authenticators());
+        int result = BiometricManager.from(getContext())
+            .canAuthenticate(authenticators(call.getString("mode", "any")));
         JSObject out = new JSObject();
         out.put("available", result == BiometricManager.BIOMETRIC_SUCCESS);
         out.put("code", result);
@@ -35,6 +42,7 @@ public class BiometricPlugin extends Plugin {
     public void authenticate(PluginCall call) {
         final String title = call.getString("title", "EchoNotes");
         final String cancel = call.getString("cancel", "Cancel");
+        final int allowed = authenticators(call.getString("mode", "any"));
 
         getActivity().runOnUiThread(() -> {
             BiometricPrompt prompt = new BiometricPrompt(
@@ -54,7 +62,7 @@ public class BiometricPlugin extends Plugin {
 
             BiometricPrompt.PromptInfo.Builder info = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
-                .setAllowedAuthenticators(authenticators());
+                .setAllowedAuthenticators(allowed);
             // Con DEVICE_CREDENTIAL no se puede poner botón negativo
             if (Build.VERSION.SDK_INT < 30) info.setNegativeButtonText(cancel);
 

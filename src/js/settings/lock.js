@@ -4,7 +4,7 @@
 // OJO: es una barrera de pantalla; las notas siguen en localStorage sin cifrar.
 
 import { t } from '../i18n/index.js';
-import { read } from './storage.js';
+import { read, write } from './storage.js';
 
 export const LOCK_KEY = 'echonotes-app-lock'; // "1" = activado (también lo lee el script del <head>)
 const GRACE_MS = 30000;
@@ -12,18 +12,21 @@ const GRACE_MS = 30000;
 const native = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.Biometric : null;
 export const lockSupported = Boolean(native);
 export const isLockOn = () => read(LOCK_KEY) === '1';
+const METHOD_KEY = 'echonotes-lock-method'; // "any" (huella o cara) | "strong" (solo huella)
+export const getLockMethod = () => (read(METHOD_KEY) === 'strong' ? 'strong' : 'any');
+export const setLockMethod = (method) => write(METHOD_KEY, method === 'strong' ? 'strong' : 'any');
 
-export async function canAuthenticate() {
+export async function canAuthenticate(mode = getLockMethod()) {
     try {
-        return Boolean((await native.isAvailable()).available);
+        return Boolean((await native.isAvailable({ mode })).available);
     } catch {
         return false;
     }
 }
 
-export async function authenticate() {
+export async function authenticate(mode = getLockMethod()) {
     try {
-        await native.authenticate({ title: t('Unlock EchoNotes'), cancel: t('Cancel') });
+        await native.authenticate({ title: t('Unlock EchoNotes'), cancel: t('Cancel'), mode });
         return true;
     } catch (err) {
         console.warn('Authentication failed:', err);

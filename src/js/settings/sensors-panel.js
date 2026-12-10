@@ -4,6 +4,7 @@
 
 import {
     isOn, setFeature, shakeSupported, lightSensorSupported, lockSupported,
+    getLockMethod, changeLockMethod,
 } from './sensors.js';
 
 // [id, texto, ayuda, ¿disponible?]
@@ -27,9 +28,21 @@ export const sensorsPanel = {
                 <input class="form-check-input m-0 float-none flex-shrink-0" type="checkbox" data-feature="${name}">
                 <span>${label}</span>
             </label>
-            <p class="settings-help px-2" data-help="${name}">${help}</p>`).join('')}`;
+            <p class="settings-help px-2" data-help="${name}">${help}</p>`).join('')}
+            ${lockSupported ? `
+            <div class="settings-custom" data-lock-method role="group" aria-label="Unlock method">
+                <p class="settings-help px-2 mb-1">Unlock with</p>
+                <label class="form-check settings-option d-flex align-items-center gap-2 mb-0 ps-2">
+                    <input class="form-check-input m-0 float-none flex-shrink-0" type="radio" name="lock-method" value="any">
+                    <span>Fingerprint or face</span>
+                </label>
+                <label class="form-check settings-option d-flex align-items-center gap-2 mb-0 ps-2">
+                    <input class="form-check-input m-0 float-none flex-shrink-0" type="radio" name="lock-method" value="strong">
+                    <span>Fingerprint only (most secure)</span>
+                </label>
+                <p class="settings-help px-2 mt-1" data-method-help>Android decides which biometrics count as secure. If your phone treats face unlock as secure, it will still work in "Fingerprint only".</p>
+            </div>` : ''}`;
     },
-
     /** @param {HTMLElement} root  el <section> de esta sección */
     init(root) {
         const rows = ROWS.map(([name, , help, available]) => ({
@@ -47,12 +60,26 @@ export const sensorsPanel = {
                 row.note.textContent = row.available ? row.help : 'Not available on this device';
             }
         }
-
+                const methodBox = root.querySelector('[data-lock-method]');
+        const methodHelp = root.querySelector('[data-method-help]');
+        const METHOD_HELP = methodHelp?.textContent || '';
+        const syncMethod = () => {
+            if (!methodBox) return;
+            const current = getLockMethod();
+            methodBox.querySelectorAll('input[name="lock-method"]').forEach((r) => { r.checked = r.value === current; });
+        };
+        syncMethod();
         // Las funciones con sensor se activan al arrancar: si alguna falla, la casilla se apaga
         document.addEventListener('sensors-change', sync);
         sync();
 
         root.addEventListener('change', async (e) => {
+                        if (e.target instanceof HTMLInputElement && e.target.name === 'lock-method') {
+                const ok = await changeLockMethod(e.target.value);
+                syncMethod(); // si falló, vuelve a marcar el método anterior
+                methodHelp.textContent = ok ? METHOD_HELP : 'Could not use that method. Check that you have it set up on your phone.';
+                return;
+            }
             const box = e.target;
             if (!(box instanceof HTMLInputElement) || !box.dataset.feature) return;
             const row = rows.find((r) => r.name === box.dataset.feature);

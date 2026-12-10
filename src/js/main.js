@@ -16,6 +16,7 @@ import { initNotes } from './notes/notes.js';
 import { initHandwritingPad } from './editor/handwriting-pad.js';
 import { initSensors } from './settings/sensors.js';
 import { initLock } from './settings/lock.js';
+import { initNfc } from './settings/nfc.js';
 
 const safe = (name, fn) => {
     try { fn(); } catch (err) { console.error(`Init failed: ${name}`, err); }
@@ -230,3 +231,5 @@ safe('notes', () => initNotes({
     trashBtn: document.getElementById('trash-btn'),
 }));
 safe('sensors', () => initSensors({ editor: main_text }));
+
+safe('nfc', () => initNfc());

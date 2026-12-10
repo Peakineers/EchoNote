@@ -4,29 +4,29 @@
 //   - shake:   agitar el móvil deshace el último cambio (plugin nativo Shake o devicemotion)
 //   - sun:     con mucha luz, más contraste y letra más gruesa (html[data-sun], ver sensors.css)
 //   - night:   con muy poca luz, tono cálido y más tenue (html[data-night], ver sensors.css)
+//   - lock:    bloqueo de la app con huella o cara (ver lock.js)
 
 import { t } from '../i18n/index.js';
 import { read, write } from './storage.js';
 import { lightSensorSupported, subscribeLux } from './light-sensor.js';
-import { lockSupported, canAuthenticate, authenticate } from './lock.js';
+import { lockSupported, canAuthenticate, authenticate, getLockMethod, setLockMethod } from './lock.js';
 
 const root = document.documentElement;
 const IS_NATIVE = Boolean(window.Capacitor?.isNativePlatform?.());
 const nativeHaptics = IS_NATIVE ? window.Capacitor.Plugins?.Haptics : null;
 const nativeShake = IS_NATIVE ? window.Capacitor.Plugins?.Shake : null;
+
 // ---------- Ajustes finos (cámbialos si algo salta de más o de menos) ----------
-const SUN_ON = 8000;       // lux: por encima, modo "sol"
-const SUN_OFF = 4000;      // lux: por debajo, vuelve a lo normal
-const NIGHT_ON = 5;        // lux: por debajo, modo "noche"
-const NIGHT_OFF = 15;      // lux: por encima, vuelve a lo normal
-const SHAKE_FORCE = 3;   // una sola sacudida que supere esta fuerza deshace
-const SHAKE_HITS = 1;      // basta con un golpe
+const SUN_ON = 8000;         // lux: por encima, modo "sol"
+const SUN_OFF = 4000;        // lux: por debajo, vuelve a lo normal
+const NIGHT_ON = 5;          // lux: por debajo, modo "noche"
+const NIGHT_OFF = 15;        // lux: por encima, vuelve a lo normal
+const SHAKE_FORCE = 3;       // una sola sacudida que supere esta fuerza deshace
+const SHAKE_HITS = 1;        // basta con un golpe
 const SHAKE_WINDOW = 2500;
 const SHAKE_GAP = 200;
 const SHAKE_COOLDOWN = 1500; // tras deshacer, espera 1,5 s antes de volver a detectar
-const DEBUG = false;       // true: escribe en la consola la fuerza de cada sacudida
-let gotData = false;
-let lastDebug = 0;
+const DEBUG = false;         // true: avisos en pantalla con la fuerza de cada sacudida
 
 export const FEATURES = {
     haptics: { key: 'echonotes-haptics', def: true },
@@ -38,7 +38,8 @@ export const FEATURES = {
 
 export const hapticsSupported = IS_NATIVE || typeof navigator.vibrate === 'function';
 export const shakeSupported = Boolean(nativeShake) || 'DeviceMotionEvent' in window;
-export { lightSensorSupported, lockSupported };
+export { lightSensorSupported, lockSupported, getLockMethod };
+
 const flags = Object.fromEntries(Object.entries(FEATURES).map(([name, f]) => {
     const saved = read(f.key);
     return [name, saved === null ? f.def : saved === '1'];
@@ -114,6 +115,7 @@ function initHaptics() {
 
 // Se registra al cargar el módulo: no depende de que main.js llame a initSensors
 initHaptics();
+
 // ---------- Historial propio (el de execCommand no es fiable en Android) ----------
 const HISTORY_MAX = 20;
 let history = [];
@@ -132,23 +134,37 @@ export function resetUndoHistory() {
     clearTimeout(snapTimer);
     history = editorEl ? [editorEl.innerHTML] : [];
 }
+
 // ---------- Agitar para deshacer ----------
 let hits = [];
 let lastShake = 0;
+let gotData = false;
+let lastDebug = 0;
 
 function undoLast() {
     if (!editorEl) return;
-    if (!editorEl.contains(document.activeElement)) editorEl.focus({ preventScroll: true });
+    clearTimeout(snapTimer);
+    pushSnapshot(); // incluye lo último escrito, aunque no se haya guardado aún
     let done = false;
-    try {
-        // @ts-ignore
-        done = document.execCommand('undo');
-    } catch { /* sin deshacer disponible */ }
+    if (history.length >= 2) {
+        history.pop();
+        editorEl.innerHTML = history[history.length - 1];
+        // Cursor al final y guardado de la nota
+        editorEl.focus({ preventScroll: true });
+        const range = document.createRange();
+        range.selectNodeContents(editorEl);
+        range.collapse(false);
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+        done = true;
+    }
     haptic('success');
     toast(t(done ? 'Last change undone' : 'Nothing to undo'));
 }
 
-    function onForce(force) {
+function onForce(force) {
     gotData = true;
     if (DEBUG && force > 2 && performance.now() - lastDebug > 150) {
         lastDebug = performance.now();
@@ -178,46 +194,34 @@ async function startShake() {
     hits = [];
     gotData = false;
 
-    // Aviso si en 3 s no llega ninguna lectura (el sensor no entrega datos)
-    const watchdog = setTimeout(() => {
-        if (!gotData) toast('Shake: no motion data received');
-    }, 3000);
-    const clear = () => clearTimeout(watchdog);
-
     // App de Android: sensor nativo (ShakePlugin.java)
     if (nativeShake) {
         const handle = await nativeShake.addListener('motion', (e) => onForce(e.force));
         try {
             await nativeShake.start();
         } catch (err) {
-            clear();
-            toast('Shake: native sensor error - ' + (err?.message || err));
+            console.warn('Shake sensor failed:', err);
             handle.remove();
             return null;
         }
-        toast('Shake: using native sensor');
         return () => {
-            clear();
             nativeShake.stop().catch(() => {});
             handle.remove();
         };
     }
 
-    // Navegador / WebView sin plugin
+    // Navegador: iOS pide permiso (hay que estar dentro de un gesto del usuario)
     // @ts-ignore
     if (typeof DeviceMotionEvent?.requestPermission === 'function') {
         try {
             // @ts-ignore
-            if ((await DeviceMotionEvent.requestPermission()) !== 'granted') { clear(); return null; }
-        } catch { clear(); return null; }
+            if ((await DeviceMotionEvent.requestPermission()) !== 'granted') return null;
+        } catch { return null; }
     }
     window.addEventListener('devicemotion', onMotion);
-    toast(IS_NATIVE ? 'Shake: plugin NOT found, using browser sensor' : 'Shake: using browser sensor');
-    return () => {
-        clear();
-        window.removeEventListener('devicemotion', onMotion);
-    };
+    return () => window.removeEventListener('devicemotion', onMotion);
 }
+
 // ---------- Efectos según la luz ----------
 let fadeTimer = null;
 function fadeColors() {
@@ -266,7 +270,7 @@ const START = {
     night: () => watchLevel({
         attr: 'data-night', isOn: (lux) => lux < NIGHT_ON, isOff: (lux) => lux > NIGHT_OFF, hold: 3000,
     }),
-        lock: async () => () => {},
+    lock: async () => () => {}, // lo gestiona lock.js
 };
 
 const stoppers = {};
@@ -293,7 +297,7 @@ export async function setFeature(name, on) {
     }
 
     if (on) {
-    ok = await activate(name);
+        ok = await activate(name);
     } else {
         stoppers[name]?.();
         stoppers[name] = null;
@@ -302,15 +306,31 @@ export async function setFeature(name, on) {
     write(FEATURES[name].key, flags[name] ? '1' : '0');
     return flags[name];
 }
+
 /** @param {{ editor: HTMLElement }} opts */
 export function initSensors({ editor }) {
     editorEl = editor;
     initHaptics();
+    resetUndoHistory();
+    // Una copia 0,6 s después de dejar de escribir: cada sacudida deshace un "bloque" de escritura
+    editor.addEventListener('input', () => {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(pushSnapshot, 600);
+    });
+
     for (const name of Object.keys(FEATURES)) {
-                if (!flags[name] || name === 'lock') continue;
+        if (!flags[name] || name === 'lock') continue;
         activate(name)
             .then((ok) => { if (!ok) flags[name] = false; }) // no se guarda: se vuelve a intentar al abrir
             .catch(() => { flags[name] = false; })
             .finally(() => document.dispatchEvent(new Event('sensors-change')));
     }
+}
+
+/** Cambia el método de desbloqueo; solo se aplica si funciona con el método nuevo. */
+export async function changeLockMethod(method) {
+    if (!(await canAuthenticate(method))) return false;
+    if (!(await authenticate(method))) return false;
+    setLockMethod(method);
+    return true;
 }
