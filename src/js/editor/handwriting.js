@@ -339,4 +339,6 @@ export function initHandwriting({ editor, button }) {
         picker.value = '';
         if (file) scan(file);
     });
+
+    return { scan };
 }

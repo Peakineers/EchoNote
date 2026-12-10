@@ -11,11 +11,12 @@
 //   - Botón de ordenar (por nombre o por última edición) y papelera: lo que se elimina va a la
 //     papelera, donde se puede restaurar o eliminar para siempre.
 //   - Los datos se guardan en localStorage (clave echonotes-notes).
-//   - Esta sección es la dueña de contraer / expandir carpetas (ya no se usa folder-toggle.js).
+//   - NFC: notesApi deja a Ajustes > NFC leer la nota abierta y abrir o importar una nota.
 
 import { t, onLanguageChange, getLanguage } from '../i18n/index.js';
 import { read, parse, newId } from '../settings/storage.js';
 import { stopSpeaking } from '../voice/tts.js';
+import { resetUndoHistory } from '../settings/sensors.js';
 
 const STORAGE_KEY = 'echonotes-notes';
 const SAVE_DELAY = 400;   // ms tras la última edición antes de guardar
@@ -63,6 +64,30 @@ function sanitize(html) {
 
 function blankNote(folderId) {
     return { id: newId(), folderId, title: t('New note'), html: '', updated: Date.now() };
+}
+
+// Puente para otros módulos (Ajustes > NFC): initNotes rellena estas funciones
+export const notesApi = {
+    current: () => null,
+    openOrImport: () => null,
+};
+
+// Texto plano de la nota (sin audios ni imágenes), con saltos de línea
+function plainText(root) {
+    const clone = root.cloneNode(true);
+    clone.querySelectorAll('.audio-wrap, .img-wrap, audio, script, style').forEach((n) => n.remove());
+    clone.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
+    clone.querySelectorAll('div, p, li, h1, h2, h3').forEach((n) => n.append('\n'));
+    return clone.textContent
+        .replace(/\u200B/g, '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
+function textToHtml(text) {
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return text.split('\n').map((line) => `<div>${line ? esc(line) : '<br>'}</div>`).join('');
 }
 
 function loadData() {
@@ -262,6 +287,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         target = note.folderId;
         // images.js reposiciona (o quita) el marco de selección con estos eventos
         window.dispatchEvent(new Event('resize'));
+        resetUndoHistory(); // el historial de "agitar para deshacer" no mezcla notas
     }
 
     function selectNote(id) {
@@ -1105,6 +1131,35 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         render();
         if (trashEl) renderTrash();
     });
+
+    // ---------- NFC: la etiqueta guarda la nota (ver settings/nfc.js) ----------
+    notesApi.current = () => {
+        const note = currentNote();
+        if (!note) return null;
+        capture();
+        return { id: note.id, title: displayName(note.title), text: plainText(editor) };
+    };
+
+    notesApi.openOrImport = (payload) => {
+        let note = payload.id ? findNote(payload.id) : null;
+        if (note) {
+            selectNote(note.id); // la nota original, con todo su contenido
+        } else {
+            capture();
+            note = blankNote(null);
+            if (payload.id) note.id = payload.id; // así, al volver a leer la etiqueta se abre en vez de duplicarse
+            note.title = cleanName(payload.title).trim() || t('New note');
+            note.html = textToHtml(payload.text);
+            data.notes.push(note);
+            data.active = note.id;
+            showNote(note);
+            persist();
+            render();
+        }
+        // En el móvil, abre el editor (mobile.js escucha los clics en la lista)
+        tree.querySelector(`[data-note-id="${note.id}"] .note-open`)?.click();
+        return note;
+    };
 
     // ---------- Inicio ----------
     showNote(currentNote());

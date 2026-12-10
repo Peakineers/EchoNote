@@ -17,6 +17,7 @@
                 root.dataset.theme = custom ? 'custom' : t;
                 if (custom) root.style.cssText = localStorage.getItem('echonotes-custom-css') || '';
             }
+            if (localStorage.getItem('echonotes-app-lock') === '1' && window.Capacitor?.isNativePlatform?.()) document.documentElement.dataset.locked = '';
             // Debe ir después del tema: un tema personalizado reescribe el estilo en línea de <html>
             const w = Number(localStorage.getItem('echonotes-sidebar-width'));
             if (w >= 200) document.documentElement.style.setProperty('--sidebar-width', w + 'px');
@@ -246,6 +247,12 @@
                         <path d="M7 8h8"/>
                         <path d="M7 12h10"/>
                         <path d="M7 16h6"/>
+                    </svg>
+                </button>
+                <button type="button" id="handwriting-pad-btn" aria-label="Write by hand" data-tooltip="Write by hand">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"/>
+                        <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>
                     </svg>
                 </button>
             </div>

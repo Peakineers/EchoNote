@@ -21,11 +21,18 @@ export function initMobile({ sidebar, backBtn, toolbar, moreBtn }) {
     // Si se recarga estando en una nota, el estado del historial sobra
     if (history.state?.view === 'note') history.replaceState(null, '');
 
+    let navTimer = null;
+
     function setView(view) {
+        // Dirección de la transición; se quita sola al terminar la animación
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.dataset.nav = view === 'note' ? 'forward' : 'back';
+            clearTimeout(navTimer);
+            navTimer = setTimeout(() => delete root.dataset.nav, 300);
+        }
         if (view === 'note') root.dataset.view = 'note';
         else delete root.dataset.view;
     }
-
     function openNote(trigger) {
         if (!isMobile.matches) return;
         opener = trigger;

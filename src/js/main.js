@@ -13,6 +13,14 @@ import { initImages } from './editor/images.js';
 import { initAudio } from './editor/audio.js';
 import { initHandwriting } from './editor/handwriting.js';
 import { initNotes } from './notes/notes.js';
+import { initHandwritingPad } from './editor/handwriting-pad.js';
+import { initSensors } from './settings/sensors.js';
+import { initLock } from './settings/lock.js';
+import { initNfc } from './settings/nfc.js';
+
+const safe = (name, fn) => {
+    try { fn(); } catch (err) { console.error(`Init failed: ${name}`, err); }
+};
 
 // =============== DOM References =============== //
 const main_text = document.getElementById('main-text');
@@ -33,10 +41,6 @@ const DEFAULT_SIZE = 11;
 // El input de tamaño le quita el foco al editor, así que guardamos la selección
 let savedRange = null;
 
-if (window.Capacitor?.getPlatform?.() === 'android') {
-    document.documentElement.style.setProperty('--android-top', '28px');
-    document.documentElement.style.setProperty('--android-bottom', '24px');
-}
 
 document.addEventListener('selectionchange', () => {
     const sel = window.getSelection();
@@ -168,15 +172,15 @@ if (initialFont) {
     fontLabel.style.fontFamily = initialFont.style.fontFamily;
     initialFont.classList.add('selected');
 }
-
 // =============== Init =============== //
-initKeyboard(main_text);
-initColorPicker({
+safe('lock', () => initLock()); // primero, para tapar las notas cuanto antes
+
+safe('keyboard', () => initKeyboard(main_text));
+safe('textColor', () => initColorPicker({
     container: document.getElementById('text-color-dropdown'),
     editor: main_text,
-});
-
-initColorPicker({
+}));
+safe('highlightColor', () => initColorPicker({
     container: document.getElementById('highlight-color-dropdown'),
     editor: main_text,
     command: 'hiliteColor',
@@ -184,38 +188,40 @@ initColorPicker({
     auto: 'transparent',
     autoLabel: 'No color',
     autoIcon: 'none',
-});
-
-initTooltips();
-initSettings({ button: document.getElementById('settings-btn') });
-initTTS({ button: document.getElementById('tts-btn'), source: main_text });
-
-initSpeech({
-    button: document.getElementById('mic2-btn'),
-    target: main_text,
-});
-
-initSpeech({
+}));
+safe('tooltips', () => initTooltips());
+safe('settings', () => initSettings({ button: document.getElementById('settings-btn') }));
+safe('tts', () => initTTS({ button: document.getElementById('tts-btn'), source: main_text }));
+safe('dictation', () => initSpeech({ button: document.getElementById('mic2-btn'), target: main_text }));
+safe('searchDictation', () => initSpeech({
     button: document.querySelector('.mic'),
     target: document.querySelector('.search-bar input'),
-});
-
-initSidebarResize({ sidebar: document.querySelector('.sidebar') });
-initSidebarToggle({
+}));
+safe('sidebarResize', () => initSidebarResize({ sidebar: document.querySelector('.sidebar') }));
+safe('sidebarToggle', () => initSidebarToggle({
     button: document.querySelector('.btn-menu'),
     sidebar: document.querySelector('.sidebar'),
-});
-initI18n();
-initMobile({
+}));
+safe('i18n', () => initI18n());
+safe('mobile', () => initMobile({
     sidebar: document.querySelector('.sidebar'),
     backBtn: document.querySelector('.btn-back'),
     toolbar: document.querySelector('.main-toolbar'),
     moreBtn: document.getElementById('toolbar-more-btn'),
+}));
+safe('images', () => initImages({ editor: main_text }));
+safe('audio', () => initAudio({ editor: main_text, button: document.getElementById('music-btn') }));
+
+let handwriting = null;
+safe('handwriting', () => {
+    handwriting = initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
 });
-initImages({ editor: main_text});
-initAudio({ editor: main_text, button: document.getElementById('music-btn') });
-initHandwriting({ editor: main_text, button: document.getElementById('handwriting-btn') });
-initNotes({
+safe('handwritingPad', () => initHandwritingPad({
+    button: document.getElementById('handwriting-pad-btn'),
+    onSubmit: (file) => handwriting?.scan(file),
+}));
+
+safe('notes', () => initNotes({
     tree: document.getElementById('notes-tree'),
     editor: main_text,
     title: document.querySelector('main > h1'),
@@ -223,4 +229,7 @@ initNotes({
     addFolderBtn: document.getElementById('add-folder-btn'),
     sortBtn: document.getElementById('sort-btn'),
     trashBtn: document.getElementById('trash-btn'),
-});
+}));
+safe('sensors', () => initSensors({ editor: main_text }));
+
+safe('nfc', () => initNfc());

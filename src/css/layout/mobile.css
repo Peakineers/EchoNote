@@ -200,6 +200,7 @@
     #tts-btn                  { order: 6; }
     #ocr-btn                  { order: 7; }
     #handwriting-btn          { order: 7; }
+    #handwriting-pad-btn      { order: 7; }
     /* Fila inferior (orden 10+) */
     #bold-btn            { order: 10; }
     #italic-btn          { order: 11; }
@@ -217,7 +218,8 @@
         #numPoints-btn,
         #tts-btn,
         #ocr-btn,
-        #handwriting-btn
+        #handwriting-btn,
+        #handwriting-pad-btn
     ) {
         display: none;
     }
@@ -273,7 +275,9 @@
     .color-grid .cp {
         width: min(244px, calc(100vw - 16px));
     }
-
+    .audio-wrap[data-mode="float"] {
+    width: min(300px, calc(100% - 16px)) !important;
+    }
     /* Los degradados no caben a la derecha del menú: se abren encima de él */
     .main-toolbar .cp .submenu {
         left: auto;
@@ -433,5 +437,128 @@ button, [role="button"], .note, .folder-title {
     .btn-back:active,
     .settings-back:active {
         background-color: color-mix(in srgb, var(--text-main-color) 22%, transparent);
+    }
+}
+
+/* ===== Móvil a pantalla completa =====
+   Sin márgenes ni esquinas redondeadas: la sidebar y la nota ocupan todo el teléfono.
+   Solo se respeta el hueco de la cámara (--safe-top), como relleno dentro de cada pantalla. */
+@media (max-width: 640px) {
+
+    :root {
+        /* env() y las variables que inyecta Capacitor: se usa la que dé un valor */
+        --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+        --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+        --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+        --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+
+        /* Los márgenes exteriores desaparecen (el hueco de arriba va dentro de cada tarjeta) */
+        --pad-top: 0px;
+        --pad-right: 0px;
+        --pad-bottom: 0px;
+        --pad-left: 0px;
+    }
+
+    body {
+        padding: 0;
+        gap: 0;
+    }
+
+    /* ----- Pantalla 1: lista ----- */
+    .sidebar {
+        min-height: 100dvh;
+        border-radius: 0;
+        padding-top: var(--safe-top);
+        padding-left: max(0.75rem, var(--safe-left));
+        padding-right: max(0.75rem, var(--safe-right));
+        padding-bottom: max(0.75rem, var(--safe-bottom));
+    }
+
+    .sidebar-logo {
+        border-radius: 0;
+    }
+
+    /* ----- Pantalla 2: nota ----- */
+    main {
+        height: 100dvh;
+        border-radius: 0;
+        padding-top: calc(var(--safe-top) + 1rem);
+        padding-left: max(20px, var(--safe-left));
+        padding-right: max(20px, var(--safe-right));
+    }
+
+    .btn-back {
+        top: calc(var(--safe-top) + 0.7rem);
+        left: max(8px, var(--safe-left));
+    }
+
+    /* Barra de formato: de borde a borde, pegada abajo */
+    .main-toolbar {
+        left: 0;
+        right: 0;
+        bottom: var(--keyboard-inset, 0px);
+        border-radius: 0;
+        padding-left: max(8px, var(--safe-left));
+        padding-right: max(8px, var(--safe-right));
+        padding-bottom: calc(8px + var(--safe-bottom));
+    }
+
+    /* ----- Ajustes y papelera ----- */
+    .settings-dialog {
+        --bs-modal-margin: 0;
+        max-width: none;
+        margin: 0;
+    }
+
+    .settings-menu,
+    .settings-body {
+        border-radius: 0;
+    }
+
+    .settings-body {
+        height: 100dvh;
+    }
+
+    .settings-nav,
+    .settings-content {
+        padding-top: calc(var(--safe-top) + 20px);
+    }
+
+    .settings-back,
+    .settings-close {
+        top: calc(var(--safe-top) + 12px);
+    }
+
+    .trash-dialog {
+        margin-top: var(--safe-top);
+        margin-bottom: 0;
+    }
+
+        /* ===== Transición entre la lista y la nota ===== */
+    @keyframes nav-in-right {
+        from { transform: translateX(40px); opacity: 0; }
+        to   { transform: none;             opacity: 1; }
+    }
+
+    @keyframes nav-in-left {
+        from { transform: translateX(-40px); opacity: 0; }
+        to   { transform: none;              opacity: 1; }
+    }
+
+    /* Abrir una nota: el editor entra por la derecha */
+    html[data-nav="forward"] main {
+        animation: nav-in-right 0.25s ease-out;
+    }
+
+    /* Volver a la lista: la sidebar entra por la izquierda */
+    html[data-nav="back"] .sidebar {
+        animation: nav-in-left 0.25s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html[data-nav] main,
+        html[data-nav] .sidebar {
+            animation: none;
+        }
     }
 }
