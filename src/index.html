@@ -17,7 +17,6 @@
                 root.dataset.theme = custom ? 'custom' : t;
                 if (custom) root.style.cssText = localStorage.getItem('echonotes-custom-css') || '';
             }
-            if (localStorage.getItem('echonotes-app-lock') === '1' && window.Capacitor?.isNativePlatform?.()) document.documentElement.dataset.locked = '';
             // Debe ir después del tema: un tema personalizado reescribe el estilo en línea de <html>
             const w = Number(localStorage.getItem('echonotes-sidebar-width'));
             if (w >= 200) document.documentElement.style.setProperty('--sidebar-width', w + 'px');

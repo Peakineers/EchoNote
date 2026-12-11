@@ -12,6 +12,7 @@ npm run android
 android/gradle.properties
 org.gradle.java.home=C:/Program Files/Android/Android Studio/jbr
 
+# Para cerrar el daemon
 cd android
 .\gradlew --stop
 cd ..
