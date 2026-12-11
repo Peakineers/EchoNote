@@ -46,8 +46,9 @@ const ERRORS = {
     unsupported: 'This tag cannot store notes.',
     no_note: 'This tag has no EchoNotes note.',
     tag_lost: 'The tag moved away too soon. Hold it steady and try again.',
+    no_open: 'Open a note that is not locked first.',
+    not_echonotes: 'The other phone is not sending a note. Ask them to choose "Send".',
 };
-
 export const errorMessage = (err) => t(ERRORS[err?.code] || 'Could not use the tag. Try again.');
 
 // Etiquetas que abren la app (o que se acercan con la app abierta)

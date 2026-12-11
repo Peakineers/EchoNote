@@ -3,24 +3,27 @@
 //   - Cada nota guarda su título y su contenido (HTML del editor). Al tocar una nota se carga en el editor.
 //   - El título de la nota se puede cambiar desde la sidebar (botón del lápiz) o escribiendo
 //     en el título del editor: los dos se mantienen sincronizados.
-//   - Renombrar y eliminar están en el menú del clic derecho (o Shift+F10 con el teclado). En
-//     pantallas táctiles, donde no hay ratón, se ven además los botones de lápiz y papelera.
+//   - Renombrar, bloquear y eliminar están en el menú del clic derecho (o Shift+F10 con el teclado).
+//     En pantallas táctiles, donde no hay ratón, se ven además los botones de lápiz, candado y papelera.
 //     Borrar pide una segunda pulsación para confirmar.
 //   - Una nota nueva se crea en la carpeta de la nota activa (o de la última carpeta tocada).
 //   - Las notas se arrastran a una carpeta, o fuera de ella para dejarlas sin carpeta.
 //   - Botón de ordenar (por nombre o por última edición) y papelera: lo que se elimina va a la
 //     papelera, donde se puede restaurar o eliminar para siempre.
-//   - Los datos se guardan en localStorage (clave echonotes-notes).
+//   - Bloqueo por nota: huella, cara o PIN del móvil (ver settings/lock.js). No cifra: es una barrera de pantalla.
 //   - NFC: notesApi deja a Ajustes > NFC leer la nota abierta y abrir o importar una nota.
+//   - Los datos se guardan en localStorage (clave echonotes-notes).
 
 import { t, onLanguageChange, getLanguage } from '../i18n/index.js';
 import { read, parse, newId } from '../settings/storage.js';
 import { stopSpeaking } from '../voice/tts.js';
 import { resetUndoHistory } from '../settings/sensors.js';
+import { lockSupported, canAuthenticate, authenticate } from '../settings/lock.js';
 
 const STORAGE_KEY = 'echonotes-notes';
 const SAVE_DELAY = 400;   // ms tras la última edición antes de guardar
 const CONFIRM_MS = 3000;  // tiempo para confirmar un borrado
+const GRACE_MS = 30000;   // tiempo en segundo plano tras el cual las notas desbloqueadas se vuelven a bloquear
 const MAX_NAME = 60;
 const MAX_TRASH = 50;     // la papelera guarda como mucho las 50 últimas notas eliminadas
 const SORTS = ['manual', 'name-asc', 'name-desc', 'edited-desc', 'edited-asc'];
@@ -33,6 +36,8 @@ const TRASH = svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 
     '<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>');
 const CHECK = svg('<path d="M20 6 9 17l-5-5"/>');
 const UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>');
+const LOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
+const UNLOCK = svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>');
 
 const icon = (name, cls) =>
     `<img class="sb-icon${cls ? ' ' + cls : ''}" src="assets/${name}.png" alt="" ` +
@@ -63,13 +68,14 @@ function sanitize(html) {
 }
 
 function blankNote(folderId) {
-    return { id: newId(), folderId, title: t('New note'), html: '', updated: Date.now() };
+    return { id: newId(), folderId, title: t('New note'), html: '', updated: Date.now(), locked: false };
 }
 
 // Puente para otros módulos (Ajustes > NFC): initNotes rellena estas funciones
 export const notesApi = {
     current: () => null,
     openOrImport: () => null,
+    importNote: () => null,
 };
 
 // Texto plano de la nota (sin audios ni imágenes), con saltos de línea
@@ -106,6 +112,7 @@ function loadData() {
             title: cleanName(n.title),
             html: typeof n.html === 'string' ? n.html : '',
             updated: Number(n.updated) || 0,
+            locked: Boolean(n.locked),
         }));
 
     if (!notes.length) notes.push(blankNote(null)); // siempre hay al menos una nota
@@ -120,6 +127,7 @@ function loadData() {
             title: cleanName(n.title),
             html: typeof n.html === 'string' ? n.html : '',
             deletedAt: Number(n.deletedAt) || 0,
+            locked: Boolean(n.locked),
         }));
     const sort = SORTS.includes(saved?.sort) ? saved.sort : 'manual';
     return { folders, notes, active, trash, sort };
@@ -166,6 +174,85 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         toastTimer = setTimeout(() => { toast.hidden = true; }, 6000);
     }
 
+    // ---------- Notas bloqueadas ----------
+    const unlocked = new Set(); // notas desbloqueadas en esta sesión (se vuelven a bloquear al salir)
+    let viewLocked = false;     // el editor está oculto porque la nota abierta está bloqueada
+    let shownId = null;
+    let prompting = false;
+    let hiddenAt = 0;
+
+    const mainEl = editor.closest('main');
+    const lockPanel = el('div', 'note-lock');
+    lockPanel.hidden = true;
+    lockPanel.dataset.i18nSkip = '';
+    lockPanel.innerHTML = `${LOCK}<p class="note-lock-title"></p><button type="button" class="note-lock-btn"></button>`;
+    editor.after(lockPanel);
+
+    function labelLockPanel() {
+        lockPanel.querySelector('.note-lock-title').textContent = t('This note is locked');
+        lockPanel.querySelector('.note-lock-btn').textContent = t('Unlock');
+    }
+    labelLockPanel();
+
+    function setViewLocked(on) {
+        viewLocked = on;
+        editor.hidden = on;
+        lockPanel.hidden = !on;
+        mainEl?.classList.toggle('note-locked', on);
+    }
+
+    async function promptUnlock() {
+        const note = currentNote();
+        if (!note || !note.locked || unlocked.has(note.id) || prompting) return;
+        prompting = true;
+        const ok = await authenticate();
+        prompting = false;
+        if (ok && currentNote()?.id === note.id) {
+            unlocked.add(note.id);
+            showNote(note);
+        }
+    }
+    lockPanel.querySelector('button').addEventListener('click', promptUnlock);
+
+    async function toggleLock(id) {
+        const note = findNote(id);
+        if (!note || prompting) return;
+        prompting = true;
+        try {
+            if (note.locked) {
+                if (!(await authenticate())) return;
+                note.locked = false;
+                unlocked.delete(id);
+                persist();
+                render();
+                if (id === data.active) showNote(note);
+            } else {
+                if (!(await canAuthenticate())) {
+                    notify(t('Set up a fingerprint, face or PIN on your phone first'));
+                    return;
+                }
+                if (!(await authenticate())) return;
+                if (id === data.active) capture();
+                note.locked = true;
+                unlocked.add(id); // sigue abierta hasta que salgas de ella
+                persist();
+                render();
+            }
+        } finally {
+            prompting = false;
+        }
+    }
+
+    // Tras un rato en segundo plano, las notas desbloqueadas vuelven a bloquearse
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (!hiddenAt || prompting || Date.now() - hiddenAt < GRACE_MS) return;
+        hiddenAt = 0;
+        unlocked.clear();
+        const note = currentNote();
+        if (note?.locked) showNote(note);
+    });
+
     // ---------- Guardar ----------
     // El reproductor de audio cambia clases y textos al sonar: se dejan en reposo antes de guardar
     function editorHtml() {
@@ -189,11 +276,11 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         return clone.innerHTML;
     }
 
-    // Copia lo que hay en el editor a la nota activa
+    // Copia lo que hay en el editor a la nota activa (con el editor oculto no se pisa el contenido)
     function capture() {
         const note = currentNote();
         if (!note) return;
-        note.html = editorHtml();
+        if (!viewLocked) note.html = editorHtml();
         note.title = cleanName(title.textContent);
         note.updated = Date.now();
     }
@@ -233,6 +320,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
             title: note.title,
             html: note.html,
             deletedAt: Date.now(),
+            locked: Boolean(note.locked),
         });
         data.trash.length = Math.min(data.trash.length, MAX_TRASH);
     }
@@ -281,13 +369,18 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     function showNote(note) {
         editor.querySelectorAll('audio').forEach((a) => a.pause());
         stopSpeaking();
+        if (shownId && shownId !== note.id) unlocked.delete(shownId); // al salir, se vuelve a bloquear
+        shownId = note.id;
         title.textContent = note.title;
-        editor.innerHTML = sanitize(note.html);
+        const hidden = Boolean(note.locked) && !unlocked.has(note.id);
+        setViewLocked(hidden);
+        editor.innerHTML = hidden ? '' : sanitize(note.html);
         editor.scrollTop = 0;
         target = note.folderId;
         // images.js reposiciona (o quita) el marco de selección con estos eventos
         window.dispatchEvent(new Event('resize'));
         resetUndoHistory(); // el historial de "agitar para deshacer" no mezcla notas
+        if (hidden) setTimeout(promptUnlock, 150); // el diálogo biométrico sale solo
     }
 
     function selectNote(id) {
@@ -339,8 +432,18 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         const del = sure
             ? t(count ? 'Click again to delete the folder and its notes' : 'Click again to delete')
             : t(type === 'folder' ? 'Delete folder' : 'Delete note');
+
+        const isLocked = type === 'note' && Boolean(findNote(id)?.locked);
+        const lockBtn = (type === 'note' && lockSupported)
+            ? actionButton('lock', type, id,
+                `${t(isLocked ? 'Remove lock' : 'Lock note')}: ${name}`,
+                t(isLocked ? 'Remove lock' : 'Lock note'),
+                isLocked ? UNLOCK : LOCK)
+            : null;
+
         box.append(
             actionButton('rename', type, id, `${rename}: ${name}`, rename, PENCIL),
+            ...(lockBtn ? [lockBtn] : []),
             actionButton('delete', type, id, sure ? del : `${del}: ${name}`, del, sure ? CHECK : TRASH, sure),
         );
         return box;
@@ -363,6 +466,11 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         open.setAttribute('role', 'button');
         open.tabIndex = 0;
         if (active) open.setAttribute('aria-current', 'true');
+        if (note.locked) {
+            const badge = el('span', 'note-badge');
+            badge.innerHTML = LOCK;
+            open.append(badge);
+        }
         open.append(nameSpan(name));
         row.append(open, actions('note', note.id, name));
         return row;
@@ -484,6 +592,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         capture(); // la nota activa puede tener cambios sin guardar: se copian antes de enviarla a la papelera
         toTrash(removed);
         data.notes.splice(index, 1);
+        unlocked.delete(id);
         if (!data.notes.length) data.notes.push(blankNote(removed.folderId));
         if (wasActive) {
             const next = data.notes[Math.min(index, data.notes.length - 1)];
@@ -501,6 +610,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         notesIn(id).forEach(toTrash); // antes de quitar la carpeta: así se guarda su nombre
         data.folders = data.folders.filter((f) => f.id !== id);
         data.notes = data.notes.filter((n) => !doomed.has(n.id));
+        doomed.forEach((noteId) => unlocked.delete(noteId));
         if (target === id) target = null;
         if (!data.notes.length) data.notes.push(blankNote(null));
         if (activeGone) {
@@ -534,7 +644,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         const node = e.target instanceof Element ? e.target : null;
         if (!node) return;
 
-        // Los botones de lápiz y papelera no deben abrir la nota (ni la vista móvil, ver mobile.js)
+        // Los botones de lápiz, candado y papelera no deben abrir la nota (ni la vista móvil, ver mobile.js)
         const btn = node.closest('[data-action]');
         if (btn instanceof HTMLElement) {
             e.stopPropagation();
@@ -543,6 +653,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
                 cancelConfirm();
                 renaming = { type, id, value: undefined, fresh: true };
                 render();
+            } else if (action === 'lock') {
+                cancelConfirm();
+                toggleLock(id);
             } else if (confirming?.type === type && confirming.id === id) {
                 confirming = null;
                 clearTimeout(confirmTimer);
@@ -608,7 +721,8 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     });
 
     // ---------- Menú del clic derecho ----------
-    // Sobre una nota o una carpeta: Renombrar y Eliminar. Con el teclado, Shift+F10 o la tecla de menú.
+    // Sobre una nota o una carpeta: Renombrar, Bloquear (solo notas) y Eliminar.
+    // Con el teclado, Shift+F10 o la tecla de menú.
     const menu = el('div', 'ctx-menu');
     menu.hidden = true;
     menu.dataset.i18nSkip = ''; // los textos ya salen traducidos con t()
@@ -635,10 +749,14 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         const { type, id } = menuItem;
         const count = type === 'folder' ? notesIn(id).length : 0;
         const rename = menuButton('rename', t(type === 'folder' ? 'Rename folder' : 'Rename note'), PENCIL);
+        const isLocked = type === 'note' && Boolean(findNote(id)?.locked);
+        const lockItem = (type === 'note' && lockSupported)
+            ? menuButton('lock', t(isLocked ? 'Remove lock' : 'Lock note'), isLocked ? UNLOCK : LOCK)
+            : null;
         const del = menuSure
             ? menuButton('delete', t(count ? 'Click again to delete the folder and its notes' : 'Click again to delete'), CHECK, true)
             : menuButton('delete', t(type === 'folder' ? 'Delete folder' : 'Delete note'), TRASH);
-        menu.replaceChildren(rename, del);
+        menu.replaceChildren(rename, ...(lockItem ? [lockItem] : []), del);
     }
 
     function closeMenu(restoreFocus = false) {
@@ -711,6 +829,12 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;
         if (!btn || !menuItem) return;
         const { type, id } = menuItem;
+
+        if (btn.dataset.action === 'lock') {
+            closeMenu();
+            toggleLock(id);
+            return;
+        }
 
         if (btn.dataset.action === 'rename') {
             closeMenu();
@@ -942,6 +1066,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
             title: item.title,
             html: item.html,
             updated: Date.now(),
+            locked: Boolean(item.locked),
         });
         persist();
         render();
@@ -1128,6 +1253,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     onLanguageChange(() => {
         closeMenu();
         closeSortMenu();
+        labelLockPanel();
         render();
         if (trashEl) renderTrash();
     });
@@ -1136,6 +1262,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     notesApi.current = () => {
         const note = currentNote();
         if (!note) return null;
+        if (note.locked) return null; // una nota bloqueada no se escribe en una etiqueta
         capture();
         return { id: note.id, title: displayName(note.title), text: plainText(editor) };
     };
@@ -1156,6 +1283,22 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
             persist();
             render();
         }
+        // En el móvil, abre el editor (mobile.js escucha los clics en la lista)
+        tree.querySelector(`[data-note-id="${note.id}"] .note-open`)?.click();
+        return note;
+    };
+
+        // Una nota recibida de otro móvil siempre entra como nota nueva: nunca pisa una existente
+    notesApi.importNote = (payload) => {
+        capture();
+        const note = blankNote(null);
+        note.title = cleanName(payload.title).trim() || t('New note');
+        note.html = textToHtml(payload.text);
+        data.notes.push(note);
+        data.active = note.id;
+        showNote(note);
+        persist();
+        render();
         // En el móvil, abre el editor (mobile.js escucha los clics en la lista)
         tree.querySelector(`[data-note-id="${note.id}"] .note-open`)?.click();
         return note;

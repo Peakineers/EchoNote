@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NoteSharePlugin.class);
         registerPlugin(NfcPlugin.class);
         registerPlugin(BiometricPlugin.class);
         registerPlugin(LightSensorPlugin.class);

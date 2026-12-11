@@ -258,4 +258,22 @@ export default {
     'This tag has no EchoNotes note.': 'Esta etiqueta no tiene ninguna nota de EchoNotes.',
     'The tag moved away too soon. Hold it steady and try again.': 'La etiqueta se apartó demasiado pronto. Mantenla quieta e inténtalo de nuevo.',
     'Could not use the tag. Try again.': 'No se pudo usar la etiqueta. Inténtalo de nuevo.',
+
+        // Notas bloqueadas
+    'Lock note': 'Bloquear nota',
+    'Remove lock': 'Quitar bloqueo',
+    'This note is locked': 'Esta nota está bloqueada',
+    'Unlock note': 'Desbloquear nota',
+    'Set up a fingerprint, face or PIN on your phone first': 'Primero configura una huella, cara o PIN en el móvil',
+        // Intercambio de notas entre móviles
+    'Exchange notes with another phone': 'Intercambiar notas con otro móvil',
+    'Send the open note to another phone': 'Enviar la nota abierta a otro móvil',
+    'Receive a note from another phone': 'Recibir una nota de otro móvil',
+    'To exchange a note, choose "Receive" on one phone and "Send" on the other, then put the backs of the phones together. Both need NFC on and the screen unlocked. Only the text travels, and the other phone gets a new copy.': 'Para intercambiar una nota, elige "Recibir" en un móvil y "Enviar" en el otro, y junta las partes traseras. Los dos necesitan el NFC activado y la pantalla desbloqueada. Solo viaja el texto, y el otro móvil recibe una copia nueva.',
+    'Now bring the other phone close, back to back…': 'Ahora acerca el otro móvil, parte trasera con parte trasera…',
+    'Note sent.': 'Nota enviada.',
+    'Note sent, but the text was cut to fit ({kb} KB).': 'Nota enviada, pero el texto se recortó para que cupiera ({kb} KB).',
+    'This phone cannot send notes over NFC.': 'Este móvil no puede enviar notas por NFC.',
+    'Open a note that is not locked first.': 'Abre primero una nota que no esté bloqueada.',
+    'The other phone is not sending a note. Ask them to choose "Send".': 'El otro móvil no está enviando una nota. Pídele que elija "Enviar".',
 };

@@ -15,7 +15,6 @@ import { initHandwriting } from './editor/handwriting.js';
 import { initNotes } from './notes/notes.js';
 import { initHandwritingPad } from './editor/handwriting-pad.js';
 import { initSensors } from './settings/sensors.js';
-import { initLock } from './settings/lock.js';
 import { initNfc } from './settings/nfc.js';
 
 const safe = (name, fn) => {
@@ -173,7 +172,6 @@ if (initialFont) {
     initialFont.classList.add('selected');
 }
 // =============== Init =============== //
-safe('lock', () => initLock()); // primero, para tapar las notas cuanto antes
 
 safe('keyboard', () => initKeyboard(main_text));
 safe('textColor', () => initColorPicker({

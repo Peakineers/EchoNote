@@ -463,3 +463,70 @@ main > h1:empty {
     outline: 2px solid var(--text-sidebar-color);
     outline-offset: -2px;
 }
+
+/* ===== Notas bloqueadas ===== */
+.main-text[hidden] {
+    display: none;
+}
+
+.note-lock {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    font-family: var(--ui-font, sans-serif);
+    text-align: center;
+}
+
+.note-lock[hidden] {
+    display: none;
+}
+
+.note-lock > svg {
+    width: 56px;
+    height: 56px;
+    color: var(--accent-color);
+}
+
+.note-lock-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+.note-lock-btn {
+    min-height: 44px;
+    padding: 0 28px;
+    border-radius: 10px;
+    background-color: var(--accent-color);
+    color: var(--main-color);
+    font: inherit;
+    font-weight: bold;
+}
+
+.note-lock-btn:focus-visible {
+    outline: 2px solid #4d9fff;
+    outline-offset: 2px;
+}
+
+/* Sin nota visible, la barra de formato no sirve */
+main.note-locked .main-toolbar {
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+.note-badge {
+    display: flex;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+}
+
+.note-badge svg {
+    width: 12px;
+    height: 12px;
+}
