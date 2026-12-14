@@ -459,7 +459,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
             return row;
         }
 
-        row.draggable = true;
+                row.draggable = !matchMedia('(hover: none)').matches; // en táctil, la pulsación larga abre el menú
         const name = displayName(note.title);
         // Un div con role="button" y no un <button>: Firefox no deja arrastrar una fila que contiene uno
         const open = el('div', 'note-open');
@@ -791,6 +791,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     }
 
     tree.addEventListener('contextmenu', (e) => {
+                if (suppressClick) { e.preventDefault(); return; }
         const node = e.target instanceof Element ? e.target : null;
         if (!node || node.closest('.rename-input')) return; // en el campo de texto, el menú normal (copiar / pegar)
 
@@ -824,6 +825,68 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         }
         openMenu(x, y, item, opener);
     });
+        // ---------- Pulsación larga (táctil): abre el mismo menú que el clic derecho ----------
+    const LONG_PRESS_MS = 500;
+    const MOVE_TOLERANCE = 10; // px: si el dedo se mueve más, es scroll y no pulsación larga
+    let pressTimer = null;
+    let pressStart = null;
+    let suppressClick = false;
+
+    function cancelPress() {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        pressStart = null;
+    }
+
+    tree.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return; // con ratón ya hay clic derecho
+        const node = e.target instanceof Element ? e.target : null;
+        if (!node || node.closest('.rename-input')) return;
+
+        const row = node.closest('.note');
+        const head = node.closest('.folder-head');
+        let item = null;
+        let opener = null;
+        if (row instanceof HTMLElement && row.dataset.noteId) {
+            item = { type: 'note', id: row.dataset.noteId };
+            opener = row.querySelector('.note-open');
+        } else if (head) {
+            const box = head.closest('.folder');
+            if (box instanceof HTMLElement) {
+                item = { type: 'folder', id: box.dataset.folderId };
+                opener = head.querySelector('.folder-title');
+            }
+        }
+        if (!item) return;
+
+        cancelPress();
+        pressStart = { x: e.clientX, y: e.clientY };
+        const { clientX, clientY } = e;
+        pressTimer = setTimeout(() => {
+            pressTimer = null;
+            suppressClick = true; // al soltar, no se abre la nota ni se pliega la carpeta
+            cancelConfirm();
+            closeMenu();
+            closeSortMenu();
+            haptic();
+            openMenu(clientX, clientY, item, opener);
+        }, LONG_PRESS_MS);
+    });
+
+    tree.addEventListener('pointermove', (e) => {
+        if (!pressStart) return;
+        if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > MOVE_TOLERANCE) cancelPress();
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => tree.addEventListener(type, cancelPress));
+    tree.addEventListener('scroll', cancelPress, true);
+
+    // El clic que llega al soltar tras una pulsación larga se descarta (en captura, antes que los demás)
+    tree.addEventListener('click', (e) => {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+    }, true);
 
     menu.addEventListener('click', (e) => {
         const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;

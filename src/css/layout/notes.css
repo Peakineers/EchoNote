@@ -165,10 +165,10 @@ html[data-sidebar="collapsed"] .notes-tree {
 }
 
 /* En pantallas táctiles no hay hover: se ven siempre */
+/* En pantallas táctiles no hay hover: los botones se sustituyen por la pulsación larga (menú) */
 @media (hover: none) {
     .item-actions {
-        opacity: 1;
-        pointer-events: auto;
+        display: none;
     }
 }
 
@@ -529,4 +529,11 @@ main.note-locked .main-toolbar {
 .note-badge svg {
     width: 12px;
     height: 12px;
+}
+
+.note,
+.folder-title {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
