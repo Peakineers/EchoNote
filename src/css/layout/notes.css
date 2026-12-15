@@ -537,3 +537,22 @@ main.note-locked .main-toolbar {
     -webkit-user-select: none;
     user-select: none;
 }
+
+/* Etiqueta que sigue al dedo al arrastrar una nota (táctil) */
+.drag-ghost {
+    position: fixed;
+    z-index: 70;
+    max-width: 60vw;
+    padding: 6px 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 8px;
+    background-color: var(--sidebar-secondary-color);
+    color: var(--text-sidebar-color);
+    outline: 2px solid var(--accent-color);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    font-family: var(--ui-font, sans-serif);
+    font-size: 0.9rem;
+    pointer-events: none;
+}

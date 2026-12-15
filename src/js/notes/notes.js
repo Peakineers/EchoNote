@@ -1,15 +1,13 @@
 // src/js/notes/notes.js
 // Notas y carpetas de la sidebar: crear, cambiar el nombre, eliminar y guardar.
 //   - Cada nota guarda su título y su contenido (HTML del editor). Al tocar una nota se carga en el editor.
-//   - El título de la nota se puede cambiar desde la sidebar (botón del lápiz) o escribiendo
-//     en el título del editor: los dos se mantienen sincronizados.
-//   - Renombrar, bloquear y eliminar están en el menú del clic derecho (o Shift+F10 con el teclado).
-//     En pantallas táctiles, donde no hay ratón, se ven además los botones de lápiz, candado y papelera.
+//   - El título de la nota se puede cambiar desde la sidebar o escribiendo en el título del editor.
+//   - Renombrar, bloquear y eliminar están en el menú del clic derecho (o Shift+F10 con el teclado)
+//     y, en pantallas táctiles, en el mismo menú al mantener pulsada la nota o la carpeta.
 //     Borrar pide una segunda pulsación para confirmar.
 //   - Una nota nueva se crea en la carpeta de la nota activa (o de la última carpeta tocada).
-//   - Las notas se arrastran a una carpeta, o fuera de ella para dejarlas sin carpeta.
-//   - Botón de ordenar (por nombre o por última edición) y papelera: lo que se elimina va a la
-//     papelera, donde se puede restaurar o eliminar para siempre.
+//   - Las notas se arrastran a una carpeta, o fuera de ella para dejarlas sin carpeta (con ratón).
+//   - Botón de ordenar y papelera: lo que se elimina va a la papelera, donde se puede restaurar.
 //   - Bloqueo por nota: huella, cara o PIN del móvil (ver settings/lock.js). No cifra: es una barrera de pantalla.
 //   - NFC: notesApi deja a Ajustes > NFC leer la nota abierta y abrir o importar una nota.
 //   - Los datos se guardan en localStorage (clave echonotes-notes).
@@ -17,7 +15,7 @@
 import { t, onLanguageChange, getLanguage } from '../i18n/index.js';
 import { read, parse, newId } from '../settings/storage.js';
 import { stopSpeaking } from '../voice/tts.js';
-import { resetUndoHistory } from '../settings/sensors.js';
+import { resetUndoHistory, haptic } from '../settings/sensors.js';
 import { lockSupported, canAuthenticate, authenticate } from '../settings/lock.js';
 
 const STORAGE_KEY = 'echonotes-notes';
@@ -459,7 +457,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
             return row;
         }
 
-                row.draggable = !matchMedia('(hover: none)').matches; // en táctil, la pulsación larga abre el menú
+        row.draggable = !matchMedia('(hover: none)').matches; // en táctil, la pulsación larga abre el menú
         const name = displayName(note.title);
         // Un div con role="button" y no un <button>: Firefox no deja arrastrar una fila que contiene uno
         const open = el('div', 'note-open');
@@ -720,7 +718,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         if (!node?.closest('[data-action="delete"].confirming')) cancelConfirm();
     });
 
-    // ---------- Menú del clic derecho ----------
+    // ---------- Menú del clic derecho / pulsación larga ----------
     // Sobre una nota o una carpeta: Renombrar, Bloquear (solo notas) y Eliminar.
     // Con el teclado, Shift+F10 o la tecla de menú.
     const menu = el('div', 'ctx-menu');
@@ -732,6 +730,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     let menuItem = null;    // { type, id } del elemento sobre el que se abrió
     let menuOpener = null;  // elemento que recupera el foco al cerrar con el teclado
     let menuSure = false;   // Eliminar ya se pulsó una vez
+    let lastLongPress = 0;  // hora de la última pulsación larga (protege el menú recién abierto)
 
     function menuButton(action, label, svgIcon, sure = false) {
         const btn = el('button', 'ctx-item' + (sure ? ' confirming' : ''));
@@ -791,7 +790,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     }
 
     tree.addEventListener('contextmenu', (e) => {
-                if (suppressClick) { e.preventDefault(); return; }
+        // El menú nativo de Android puede saltar justo después de una pulsación larga
+        if (Date.now() - lastLongPress < 800) { e.preventDefault(); return; }
+
         const node = e.target instanceof Element ? e.target : null;
         if (!node || node.closest('.rename-input')) return; // en el campo de texto, el menú normal (copiar / pegar)
 
@@ -825,12 +826,15 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         }
         openMenu(x, y, item, opener);
     });
-        // ---------- Pulsación larga (táctil): abre el mismo menú que el clic derecho ----------
-    const LONG_PRESS_MS = 500;
-    const MOVE_TOLERANCE = 10; // px: si el dedo se mueve más, es scroll y no pulsación larga
+
+    // ---------- Pulsación larga (táctil): abre el menú; si sigues arrastrando, mueve la nota ----------
+    const LONG_PRESS_MS = 450;
+    const MOVE_TOLERANCE = 10; // px: antes de la pulsación larga, moverse es scroll
+    const DRAG_START = 6;      // px: después de la pulsación larga, moverse es arrastrar
     let pressTimer = null;
     let pressStart = null;
-    let suppressClick = false;
+    let longItem = null;       // elemento de la pulsación larga mientras el dedo sigue apoyado
+    let touchDrag = null;      // { id, ghost } mientras se arrastra una nota con el dedo
 
     function cancelPress() {
         clearTimeout(pressTimer);
@@ -838,57 +842,125 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         pressStart = null;
     }
 
-    tree.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse') return; // con ratón ya hay clic derecho
-        const node = e.target instanceof Element ? e.target : null;
-        if (!node || node.closest('.rename-input')) return;
-
+    function itemFrom(targetNode) {
+        const node = targetNode instanceof Element ? targetNode : null;
+        if (!node || node.closest('.rename-input')) return null;
         const row = node.closest('.note');
-        const head = node.closest('.folder-head');
-        let item = null;
-        let opener = null;
         if (row instanceof HTMLElement && row.dataset.noteId) {
-            item = { type: 'note', id: row.dataset.noteId };
-            opener = row.querySelector('.note-open');
-        } else if (head) {
-            const box = head.closest('.folder');
-            if (box instanceof HTMLElement) {
-                item = { type: 'folder', id: box.dataset.folderId };
-                opener = head.querySelector('.folder-title');
-            }
+            return { item: { type: 'note', id: row.dataset.noteId }, opener: row.querySelector('.note-open') };
         }
-        if (!item) return;
+        const head = node.closest('.folder-head');
+        const box = head?.closest('.folder');
+        if (head && box instanceof HTMLElement) {
+            return { item: { type: 'folder', id: box.dataset.folderId }, opener: head.querySelector('.folder-title') };
+        }
+        return null;
+    }
 
+    // Carpeta de destino bajo el dedo: undefined = fuera de la lista, null = sin carpeta
+    function dropTargetAt(x, y) {
+        const under = document.elementFromPoint(x, y);
+        if (!under || !tree.contains(under)) return undefined;
+        const box = folderOf(under);
+        return box ? box.dataset.folderId : null;
+    }
+
+    function startTouchDrag(id, touch) {
+        closeMenu();
+        const note = findNote(id);
+        if (!note) return;
+        const ghost = el('div', 'drag-ghost');
+        ghost.dataset.i18nSkip = '';
+        ghost.textContent = displayName(note.title);
+        document.body.append(ghost);
+        touchDrag = { id, ghost };
+        dragId = id;
+        tree.classList.add('dragging');
+        if (note.folderId) tree.classList.add('dragging-out');
+        tree.querySelector(`[data-note-id="${id}"]`)?.classList.add('dragging');
+        haptic();
+        moveTouchDrag(touch);
+    }
+
+    function moveTouchDrag(touch) {
+        const { ghost, id } = touchDrag;
+        ghost.style.left = touch.clientX + 14 + 'px';
+        ghost.style.top = touch.clientY - 18 + 'px';
+        const folderId = dropTargetAt(touch.clientX, touch.clientY);
+        const note = findNote(id);
+        if (folderId === undefined || !note || folderId === note.folderId) return highlight(null);
+        const box = folderId ? tree.querySelector(`[data-folder-id="${folderId}"]`) : null;
+        highlight(box ?? tree.querySelector('.notes-root'));
+    }
+
+    function finishTouchDrag(touch, drop) {
+        const { ghost, id } = touchDrag;
+        const folderId = drop && touch ? dropTargetAt(touch.clientX, touch.clientY) : undefined;
+        ghost.remove();
+        touchDrag = null;
+        longItem = null;
+        lastLongPress = Date.now(); // evita el clic fantasma al soltar
+        endDrag();
+        if (folderId !== undefined) moveNote(id, folderId);
+    }
+
+    tree.addEventListener('touchstart', (e) => {
         cancelPress();
-        pressStart = { x: e.clientX, y: e.clientY };
-        const { clientX, clientY } = e;
+        if (e.touches.length !== 1 || touchDrag) return;
+        const found = itemFrom(e.target);
+        if (!found) return;
+        const { clientX: x, clientY: y } = e.touches[0];
+        pressStart = { x, y };
         pressTimer = setTimeout(() => {
             pressTimer = null;
-            suppressClick = true; // al soltar, no se abre la nota ni se pliega la carpeta
+            lastLongPress = Date.now();
+            longItem = { ...found.item, x, y };
             cancelConfirm();
             closeMenu();
             closeSortMenu();
             haptic();
-            openMenu(clientX, clientY, item, opener);
+            // Un poco desplazado, para que no quede justo bajo el dedo
+            openMenu(x + 12, y + 12, found.item, found.opener);
         }, LONG_PRESS_MS);
-    });
+    }, { passive: true });
 
-    tree.addEventListener('pointermove', (e) => {
+    // No pasivo: arrastrando una nota se evita que la lista haga scroll
+    tree.addEventListener('touchmove', (e) => {
+        const t0 = e.touches[0];
+        if (touchDrag) {
+            if (e.cancelable) e.preventDefault();
+            moveTouchDrag(t0);
+            return;
+        }
+        if (longItem?.type === 'note'
+            && Math.hypot(t0.clientX - longItem.x, t0.clientY - longItem.y) > DRAG_START) {
+            if (e.cancelable) e.preventDefault();
+            startTouchDrag(longItem.id, t0);
+            return;
+        }
         if (!pressStart) return;
-        if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > MOVE_TOLERANCE) cancelPress();
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => tree.addEventListener(type, cancelPress));
-    tree.addEventListener('scroll', cancelPress, true);
+        if (Math.hypot(t0.clientX - pressStart.x, t0.clientY - pressStart.y) > MOVE_TOLERANCE) cancelPress();
+    }, { passive: false });
 
-    // El clic que llega al soltar tras una pulsación larga se descarta (en captura, antes que los demás)
-    tree.addEventListener('click', (e) => {
-        if (!suppressClick) return;
-        suppressClick = false;
-        e.stopPropagation();
-        e.preventDefault();
-    }, true);
+    // No pasivo: tras una pulsación larga se evita el clic que Android genera al soltar
+    tree.addEventListener('touchend', (e) => {
+        cancelPress();
+        if (touchDrag) {
+            if (e.cancelable) e.preventDefault();
+            finishTouchDrag(e.changedTouches[0], true);
+            return;
+        }
+        longItem = null;
+        if (Date.now() - lastLongPress < 700 && e.cancelable) e.preventDefault();
+    }, { passive: false });
 
+    tree.addEventListener('touchcancel', () => {
+        cancelPress();
+        longItem = null;
+        if (touchDrag) finishTouchDrag(null, false);
+    }, { passive: true });
     menu.addEventListener('click', (e) => {
+        if (Date.now() - lastLongPress < 500) return; // el toque de soltar no cuenta como elegir
         const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;
         if (!btn || !menuItem) return;
         const { type, id } = menuItem;
@@ -932,9 +1004,9 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
     document.addEventListener('pointerdown', (e) => {
         if (!menu.hidden && !(e.target instanceof Node && menu.contains(e.target))) closeMenu();
     }, true);
-    document.addEventListener('scroll', () => closeMenu(), true);
-    window.addEventListener('resize', () => closeMenu());
-    window.addEventListener('blur', () => closeMenu());
+    document.addEventListener('scroll', () => { if (Date.now() - lastLongPress > 700) closeMenu(); }, true);
+    window.addEventListener('resize', () => { if (Date.now() - lastLongPress > 700) closeMenu(); });
+    window.addEventListener('blur', () => { if (Date.now() - lastLongPress > 700) closeMenu(); });
 
     // ---------- Botón de ordenar ----------
     const SORT_LABELS = [
@@ -1191,7 +1263,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         trashModal.show();
     });
 
-    // ---------- Arrastrar notas entre carpetas ----------
+    // ---------- Arrastrar notas entre carpetas (con ratón) ----------
     // Soltar sobre una carpeta (cabecera o sus notas) la mete en ella; soltar en cualquier otro sitio
     // de la lista la deja sin carpeta. Solo se arrastran notas, no carpetas.
     const DRAG_TYPE = 'application/x-echonotes-note'; // tipo propio: así no se puede soltar en el editor
@@ -1351,7 +1423,7 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         return note;
     };
 
-        // Una nota recibida de otro móvil siempre entra como nota nueva: nunca pisa una existente
+    // Una nota recibida de otro móvil siempre entra como nota nueva: nunca pisa una existente
     notesApi.importNote = (payload) => {
         capture();
         const note = blankNote(null);
@@ -1362,7 +1434,6 @@ export function initNotes({ tree, editor, title, addNoteBtn, addFolderBtn, sortB
         showNote(note);
         persist();
         render();
-        // En el móvil, abre el editor (mobile.js escucha los clics en la lista)
         tree.querySelector(`[data-note-id="${note.id}"] .note-open`)?.click();
         return note;
     };
