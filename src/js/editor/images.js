@@ -13,6 +13,7 @@ const isImage = (file) => file.type.startsWith('image/');
 const isFloating = (wrap) => wrap.dataset.mode !== 'inline';
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
+
 function readFile(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -20,6 +21,25 @@ function readFile(file) {
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
     });
+}
+
+const MAX_SIDE = 1600; // lado máximo en px
+
+// Reduce la foto (respeta la rotación EXIF) y la guarda como WebP: pesa mucho menos
+async function readImage(file) {
+    if (/gif|svg/.test(file.type)) return readFile(file); // animación / vectorial: se dejan tal cual
+    try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close?.();
+        return canvas.toDataURL('image/webp', 0.85);
+    } catch {
+        return readFile(file);
+    }
 }
 
 function naturalWidth(src) {
@@ -324,7 +344,7 @@ export function initImages({ editor, button }) {
         let target = range;
         for (const file of files.filter(isImage)) {
             try {
-                const src = await readFile(file);
+                const src = await readImage(file);
                 const natural = await naturalWidth(src);
                 insertImage(src, file.name, natural, target);
                 target = null; // las siguientes se colocan tras la anterior
